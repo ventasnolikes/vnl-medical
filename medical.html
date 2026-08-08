@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>VNL Medical · El sistema operativo de tu consultorio</title>
+<style>
+/* ============================================================
+   VNL MEDICAL — Fase 1 · Prototipo visual (SIN backend, SIN Supabase)
+   Todos los datos son DEMO / ficticios. No se conecta a ningún
+   servidor. No se reutiliza ni modifica código de VNL POS.
+   ============================================================ */
+:root{
+  --bg:#F5F7FA; --surface:#FFFFFF; --surface-2:#FBFCFE;
+  --sidebar:#0B1526; --sidebar-2:#101E36; --sidebar-line:rgba(255,255,255,.08);
+  --ink:#0F172A; --text:#17202B; --muted:#64748B; --muted-2:#94A3B8;
+  --line:#E4E8EF; --line-2:#D7DDE7;
+  --accent:#0E7490; --accent-strong:#0B5C73; --accent-soft:#E3F3F6; --accent-soft-2:#D3ECEF;
+  --ok:#15803D; --ok-soft:#E7F5EC;
+  --warn:#B45309; --warn-soft:#FCF1E1;
+  --danger:#B91C1C; --danger-soft:#FBEAEA;
+  --info:#2563EB; --info-soft:#EAF0FE;
+  --radius:14px; --radius-sm:10px; --radius-lg:20px;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.06);
+  --shadow:0 1px 2px rgba(15,23,42,.04), 0 12px 28px rgba(15,23,42,.08);
+  --shadow-lg:0 20px 60px rgba(15,23,42,.18);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono: ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --sidebar-w:264px; --sidebar-w-collapsed:80px; --header-h:68px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{font-family:var(--font);color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;}
+button,input,select,textarea{font-family:inherit;}
+svg{width:18px;height:18px;flex:none;} /* tamaño base de icono — los selectores más específicos abajo lo sobreescriben */
+::selection{background:var(--accent-soft-2);}
+a{color:inherit;text-decoration:none;}
+.scroll-thin::-webkit-scrollbar{width:8px;height:8px;}
+.scroll-thin::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:8px;}
+
+/* ---------- utility ---------- */
+.hidden{display:none!important;}
+.flex{display:flex;}
+.grow{flex:1;}
+.demo-badge{
+  display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;
+  letter-spacing:.04em;color:var(--accent-strong);background:var(--accent-soft);
+  border:1px solid var(--accent-soft-2);border-radius:999px;padding:4px 10px;text-transform:uppercase;
+}
+.demo-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);}
+
+/* ============================================================
+   LOGIN
+   ============================================================ */
+#loginScreen{
+  min-height:100dvh;display:flex;align-items:center;justify-content:center;
+  background:
+    radial-gradient(1100px 620px at 12% -10%, rgba(14,116,144,.25), transparent 60%),
+    radial-gradient(900px 560px at 110% 10%, rgba(37,99,235,.18), transparent 55%),
+    var(--sidebar);
+  padding:24px;
+}
+.login-card{width:100%;max-width:400px;background:var(--surface);border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-lg);padding:40px 36px 32px;}
+.login-logo{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:22px;}
+.login-logo svg{width:30px;height:30px;color:var(--accent);}
+.login-logo b{font-size:19px;font-weight:800;letter-spacing:-.01em;color:var(--ink);}
+.login-tag{text-align:center;color:var(--muted);font-size:13.5px;margin-bottom:28px;line-height:1.5;}
+.login-tag strong{color:var(--text);}
+.field{margin-bottom:15px;}
+.field label{display:block;font-size:11px;font-weight:800;color:var(--muted);margin-bottom:7px;
+  text-transform:uppercase;letter-spacing:.06em;}
+.field input, .field select, .field textarea{
+  width:100%;padding:12px 14px;background:var(--surface-2);border:1.5px solid var(--line);
+  border-radius:var(--radius-sm);font-size:14.5px;color:var(--text);outline:none;
+  transition:border-color .15s, box-shadow .15s;
+}
+.field input:focus, .field select:focus, .field textarea:focus{
+  border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);background:var(--surface);
+}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:12px 18px;border-radius:var(--radius-sm);border:none;font-size:14px;font-weight:700;
+  cursor:pointer;transition:filter .15s, transform .05s, background .15s, border-color .15s; font-family:inherit;
+  white-space:nowrap;
+}
+.btn:active{transform:translateY(1px);}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{filter:brightness(1.08);}
+.btn-block{width:100%;}
+.btn-outline{background:var(--surface);border:1.5px solid var(--line-2);color:var(--text);}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent-strong);}
+.btn-ghost{background:transparent;border:1.5px solid transparent;color:var(--muted);}
+.btn-ghost:hover{background:var(--surface-2);color:var(--text);}
+.btn-sm{padding:8px 12px;font-size:12.5px;}
+.btn-danger-outline{background:var(--surface);border:1.5px solid var(--danger);color:var(--danger);}
+.login-divider{display:flex;align-items:center;gap:10px;margin:18px 0;color:var(--muted-2);font-size:11.5px;}
+.login-divider::before,.login-divider::after{content:'';height:1px;background:var(--line);flex:1;}
+.login-err{color:var(--danger);font-size:12.5px;margin-top:10px;text-align:center;min-height:16px;}
+.login-foot{text-align:center;margin-top:22px;font-size:12px;color:var(--muted-2);}
+
+/* ============================================================
+   APP SHELL
+   ============================================================ */
+#app{display:grid;grid-template-columns:var(--sidebar-w) 1fr;grid-template-rows:var(--header-h) 1fr;
+  grid-template-areas:"sidebar header" "sidebar main"; min-height:100dvh;}
+#app.collapsed{grid-template-columns:var(--sidebar-w-collapsed) 1fr;}
+
+/* ---------- sidebar ---------- */
+.sidebar{grid-area:sidebar;background:var(--sidebar);color:#EAF1F6;display:flex;flex-direction:column;
+  position:sticky;top:0;height:100dvh;overflow:hidden;}
+.sidebar-top{display:flex;align-items:center;gap:10px;padding:20px 22px;border-bottom:1px solid var(--sidebar-line);
+  min-height:var(--header-h);}
+.sidebar-top svg{width:24px;height:24px;color:#5FD3E0;flex:none;}
+.sidebar-brand{display:flex;flex-direction:column;line-height:1.15;overflow:hidden;}
+.sidebar-brand b{font-size:15px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;}
+.sidebar-brand span{font-size:10.5px;color:#8FA3BE;white-space:nowrap;}
+#app.collapsed .sidebar-brand{display:none;}
+.sidebar-org{padding:14px 22px;border-bottom:1px solid var(--sidebar-line);}
+#app.collapsed .sidebar-org{display:none;}
+.sidebar-org b{display:block;font-size:12.5px;font-weight:700;color:#DCE6F1;}
+.sidebar-org span{font-size:11px;color:#7C93B0;}
+.sidebar-nav{flex:1;overflow-y:auto;padding:14px 12px;}
+.sidebar-section-label{font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;
+  color:#5C7192;padding:14px 12px 6px;}
+#app.collapsed .sidebar-section-label{display:none;}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;margin-bottom:2px;
+  color:#B9C7DA;font-size:13.5px;font-weight:600;cursor:pointer;border-left:3px solid transparent;
+  transition:background .12s,color .12s;
+}
+.nav-item svg{width:18px;height:18px;flex:none;stroke:currentColor;}
+.nav-item span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#app.collapsed .nav-item span, #app.collapsed .nav-item .nav-badge{display:none;}
+#app.collapsed .nav-item{justify-content:center;}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff;}
+.nav-item.active{background:linear-gradient(90deg, rgba(94,211,224,.16), rgba(94,211,224,.02));
+  color:#fff;border-left-color:#5FD3E0;}
+.nav-item.disabled{opacity:.55;cursor:default;}
+.nav-item.disabled:hover{background:transparent;color:#B9C7DA;}
+.nav-badge{margin-left:auto;font-size:9.5px;font-weight:800;letter-spacing:.03em;background:rgba(94,211,224,.15);
+  color:#8FE4EE;padding:2px 7px;border-radius:999px;text-transform:uppercase;}
+.sidebar-foot{padding:14px;border-top:1px solid var(--sidebar-line);}
+.sidebar-user{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;cursor:pointer;}
+.sidebar-user:hover{background:rgba(255,255,255,.06);}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#0E7490,#2563EB);
+  color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none;}
+.sidebar-user-info{overflow:hidden;line-height:1.2;}
+#app.collapsed .sidebar-user-info{display:none;}
+.sidebar-user-info b{font-size:12.5px;color:#EAF1F6;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sidebar-user-info span{font-size:11px;color:#7C93B0;}
+.collapse-btn{width:100%;margin-top:8px;background:transparent;border:1px solid var(--sidebar-line);color:#8FA3BE;
+  border-radius:9px;padding:7px;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;}
+.collapse-btn:hover{color:#fff;border-color:#5FD3E0;}
+
+/* ---------- header ---------- */
+.topbar{grid-area:header;background:var(--surface);border-bottom:1px solid var(--line);display:flex;
+  align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:20;}
+.topbar-left{display:flex;align-items:center;gap:14px;min-width:0;}
+.topbar-title{font-size:17px;font-weight:800;color:var(--ink);letter-spacing:-.01em;white-space:nowrap;}
+.topbar-sub{font-size:12px;color:var(--muted);white-space:nowrap;}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.icon-btn{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent-strong);}
+.icon-btn svg{width:17px;height:17px;}
+.user-menu-wrap{position:relative;}
+.user-chip{display:flex;align-items:center;gap:9px;cursor:pointer;padding:5px 10px 5px 5px;border-radius:999px;
+  border:1.5px solid var(--line);}
+.user-chip:hover{border-color:var(--line-2);}
+.user-chip b{font-size:12.5px;}
+.user-chip span{font-size:10.5px;color:var(--muted);display:block;}
+.dropdown{position:absolute;top:calc(100% + 8px);right:0;background:var(--surface);border:1px solid var(--line);
+  border-radius:12px;box-shadow:var(--shadow);min-width:200px;overflow:hidden;z-index:40;}
+.dropdown a, .dropdown button{display:flex;align-items:center;gap:9px;width:100%;padding:11px 14px;font-size:13px;
+  color:var(--text);background:none;border:none;cursor:pointer;text-align:left;}
+.dropdown a:hover, .dropdown button:hover{background:var(--surface-2);}
+.dropdown .danger{color:var(--danger);}
+.dropdown hr{border:none;border-top:1px solid var(--line);margin:4px 0;}
+
+/* ---------- main ---------- */
+.main{grid-area:main;overflow-y:auto;height:calc(100dvh - var(--header-h));}
+.view{padding:24px;max-width:1360px;}
+.view-narrow{max-width:920px;}
+
+/* ============================================================
+   CARDS / GRID / KPI
+   ============================================================ */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);}
+.card-pad{padding:18px 20px;}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);}
+.card-head h3{font-size:14.5px;font-weight:800;color:var(--ink);}
+.card-head .hint{font-size:11.5px;color:var(--muted-2);}
+.grid{display:grid;gap:16px;}
+.grid-5{grid-template-columns:repeat(5,1fr);}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-2{grid-template-columns:2fr 1fr;}
+@media(max-width:1180px){.grid-5{grid-template-columns:repeat(3,1fr);}.grid-4{grid-template-columns:repeat(2,1fr);}.grid-2{grid-template-columns:1fr;}}
+@media(max-width:720px){.grid-5,.grid-4,.grid-3{grid-template-columns:repeat(2,1fr);}}
+
+.kpi{padding:18px 18px 16px;position:relative;overflow:hidden;}
+.kpi .n{font-size:26px;font-weight:800;color:var(--ink);letter-spacing:-.02em;}
+.kpi .l{font-size:12px;color:var(--muted);margin-top:3px;font-weight:600;}
+.kpi .bar{position:absolute;left:0;top:0;bottom:0;width:4px;}
+.kpi.c-accent .bar{background:var(--accent);} .kpi.c-ok .bar{background:var(--ok);}
+.kpi.c-warn .bar{background:var(--warn);} .kpi.c-danger .bar{background:var(--danger);}
+.kpi.c-muted .bar{background:var(--muted-2);}
+
+.section-title{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);
+  margin:26px 0 12px;}
+.section-title:first-child{margin-top:0;}
+
+/* ---------- pills / badges ---------- */
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;padding:4px 10px;
+  border-radius:999px;white-space:nowrap;text-transform:uppercase;letter-spacing:.02em;}
+.pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;}
+.pill-confirmada{background:var(--info-soft);color:var(--info);}
+.pill-pendiente{background:var(--warn-soft);color:var(--warn);}
+.pill-espera{background:var(--warn-soft);color:var(--warn);}
+.pill-en_consulta{background:var(--accent-soft);color:var(--accent-strong);}
+.pill-completada{background:var(--ok-soft);color:var(--ok);}
+.pill-cancelada{background:var(--danger-soft);color:var(--danger);}
+.pill-no_asistio{background:#F1F2F4;color:var(--muted);}
+.pill-activo{background:var(--ok-soft);color:var(--ok);}
+.pill-presuntivo{background:var(--warn-soft);color:var(--warn);}
+.pill-historico{background:#F1F2F4;color:var(--muted);}
+.pill-listo{background:var(--ok-soft);color:var(--ok);}
+.tag{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:3px 9px;border-radius:7px;
+  background:var(--surface-2);border:1px solid var(--line);color:var(--muted);}
+.tag-danger{background:var(--danger-soft);color:var(--danger);border-color:transparent;}
+.tag-warn{background:var(--warn-soft);color:var(--warn);border-color:transparent;}
+
+/* ---------- lists ---------- */
+.list-row{display:flex;align-items:center;gap:12px;padding:13px 20px;border-bottom:1px solid var(--line);}
+.list-row:last-child{border-bottom:none;}
+.list-row:hover{background:var(--surface-2);}
+.empty-state{padding:44px 24px;text-align:center;color:var(--muted-2);}
+.empty-state svg{width:38px;height:38px;margin-bottom:10px;color:var(--line-2);}
+.empty-state b{display:block;color:var(--muted);font-size:13.5px;margin-bottom:4px;}
+.empty-state p{font-size:12.5px;}
+
+/* ---------- table ---------- */
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+thead th{text-align:left;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--muted-2);padding:12px 20px;border-bottom:1px solid var(--line);white-space:nowrap;}
+tbody td{padding:13px 20px;border-bottom:1px solid var(--line);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:var(--surface-2);cursor:pointer;}
+
+/* ---------- search ---------- */
+.searchbar{display:flex;align-items:center;gap:10px;background:var(--surface);border:1.5px solid var(--line);
+  border-radius:12px;padding:12px 16px;box-shadow:var(--shadow-sm);}
+.searchbar svg{width:18px;height:18px;color:var(--muted-2);flex:none;}
+.searchbar input{border:none;outline:none;background:none;font-size:14.5px;width:100%;color:var(--text);}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;}
+.chip{padding:7px 14px;border-radius:999px;border:1.5px solid var(--line);font-size:12.5px;font-weight:700;
+  color:var(--muted);cursor:pointer;background:var(--surface);}
+.chip:hover{border-color:var(--accent);}
+.chip.active{background:var(--ink);border-color:var(--ink);color:#fff;}
+
+/* ============================================================
+   PATIENT HEADER (expediente)
+   ============================================================ */
+.pt-header{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);
+  padding:22px 24px;margin-bottom:18px;position:sticky;top:8px;z-index:10;box-shadow:var(--shadow-sm);}
+.pt-header-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.pt-id{display:flex;gap:16px;align-items:center;}
+.pt-avatar{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#0E7490,#164E63);
+  color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;flex:none;}
+.pt-name{font-size:20px;font-weight:800;color:var(--ink);letter-spacing:-.01em;}
+.pt-meta{font-size:12.5px;color:var(--muted);margin-top:3px;}
+.pt-meta b{color:var(--text);}
+.pt-actions{display:flex;gap:8px;}
+.pt-flags{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+.pt-stats{display:flex;gap:26px;margin-top:14px;flex-wrap:wrap;}
+.pt-stat{font-size:12px;}
+.pt-stat b{display:block;font-size:13.5px;color:var(--ink);font-weight:800;}
+.pt-stat span{color:var(--muted);}
+
+.tabs{display:flex;gap:2px;margin-top:16px;border-top:1px solid var(--line);padding-top:12px;overflow-x:auto;}
+.tab-btn{padding:9px 14px;border-radius:9px;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer;
+  white-space:nowrap;border:1.5px solid transparent;}
+.tab-btn:hover{color:var(--text);background:var(--surface-2);}
+.tab-btn.active{background:var(--ink);color:#fff;}
+
+/* ============================================================
+   TIMELINE
+   ============================================================ */
+.timeline{position:relative;padding-left:26px;}
+.timeline::before{content:'';position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--line);}
+.tl-group{margin-bottom:22px;}
+.tl-date{font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:10px;letter-spacing:.02em;}
+.tl-item{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:12px 14px;margin-bottom:8px;}
+.tl-item::before{content:'';position:absolute;left:-23px;top:16px;width:10px;height:10px;border-radius:50%;
+  background:var(--accent);border:2px solid var(--surface);box-shadow:0 0 0 2px var(--line);}
+.tl-item.t-diagnostico::before{background:var(--warn);}
+.tl-item.t-receta::before{background:#7C3AED;}
+.tl-item.t-estudio::before{background:var(--info);}
+.tl-item.t-seguimiento::before{background:var(--ok);}
+.tl-item .row1{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink);}
+.tl-item .row2{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5;}
+
+/* ============================================================
+   ALERTS / RESUMEN CLÍNICO
+   ============================================================ */
+.alert-box{display:flex;gap:10px;padding:12px 14px;border-radius:11px;font-size:13px;align-items:flex-start;}
+.alert-box svg{width:17px;height:17px;flex:none;margin-top:1px;}
+.alert-danger{background:var(--danger-soft);color:#7F1D1D;}
+.alert-warn{background:var(--warn-soft);color:#7C3E0A;}
+.alert-info{background:var(--info-soft);color:#1E3A8A;}
+.mini-list{list-style:none;}
+.mini-list li{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;}
+.mini-list li:last-child{border-bottom:none;}
+.mini-list li span{color:var(--muted);font-size:12px;}
+
+/* ============================================================
+   CONSULTA
+   ============================================================ */
+.consulta-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start;}
+@media(max-width:1080px){.consulta-grid{grid-template-columns:1fr;}}
+.collapsible .card-head{cursor:pointer;}
+.collapsible .card-head svg.chev{transition:transform .15s;}
+.collapsible.closed .card-body{display:none;}
+.collapsible.closed .card-head svg.chev{transform:rotate(-90deg);}
+.vitals-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+@media(max-width:720px){.vitals-grid{grid-template-columns:repeat(2,1fr);}}
+.vital-field label{font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em;
+  display:block;margin-bottom:6px;}
+.vital-field .unit{font-size:11px;color:var(--muted-2);margin-left:4px;}
+.med-row{display:grid;grid-template-columns:1.4fr 1fr 1fr .8fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px;}
+@media(max-width:900px){.med-row{grid-template-columns:1fr 1fr;}}
+.dx-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap;}
+.remove-btn{width:28px;height:28px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);
+  color:var(--danger);cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;}
+.remove-btn:hover{border-color:var(--danger);background:var(--danger-soft);}
+.sticky-actions{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);
+  padding:14px 20px;display:flex;justify-content:space-between;align-items:center;border-radius:0 0 var(--radius) var(--radius);}
+
+/* ============================================================
+   RECETA (printable)
+   ============================================================ */
+.receta-sheet{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:40px 44px;
+  max-width:760px;margin:0 auto;box-shadow:var(--shadow-sm);}
+.receta-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--ink);
+  padding-bottom:16px;margin-bottom:20px;}
+.receta-head h2{font-size:18px;font-weight:800;}
+.receta-head .doc{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.5;}
+.receta-pt{display:flex;justify-content:space-between;font-size:13px;margin-bottom:18px;color:var(--text);
+  background:var(--surface-2);border-radius:10px;padding:12px 16px;}
+.receta-table{width:100%;border-collapse:collapse;margin-bottom:20px;}
+.receta-table th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);
+  padding:8px 6px;border-bottom:1.5px solid var(--ink);}
+.receta-table td{padding:10px 6px;border-bottom:1px solid var(--line);font-size:13px;}
+.receta-indic{background:var(--surface-2);border-radius:10px;padding:14px 16px;font-size:13px;line-height:1.6;margin-bottom:26px;}
+.receta-sign{display:flex;justify-content:space-between;align-items:flex-end;margin-top:50px;}
+.sign-line{width:220px;border-top:1.5px solid var(--ink);text-align:center;padding-top:6px;font-size:11.5px;color:var(--muted);}
+.receta-footer-note{margin-top:26px;font-size:10.5px;color:var(--muted-2);text-align:center;border-top:1px dashed var(--line);padding-top:12px;}
+@media print{
+  body *{visibility:hidden;}
+  .receta-sheet, .receta-sheet *{visibility:visible;}
+  .receta-sheet{position:absolute;top:0;left:0;width:100%;box-shadow:none;border:none;margin:0;padding:24px 30px;}
+}
+
+/* ============================================================
+   MODAL / TOAST
+   ============================================================ */
+.modal-overlay{position:fixed;inset:0;background:rgba(11,21,38,.55);display:flex;align-items:center;justify-content:center;
+  z-index:100;padding:20px;opacity:0;pointer-events:none;transition:opacity .15s;}
+.modal-overlay.show{opacity:1;pointer-events:auto;}
+.modal{background:var(--surface);border-radius:var(--radius-lg);width:100%;max-width:640px;max-height:88vh;
+  display:flex;flex-direction:column;box-shadow:var(--shadow-lg);transform:translateY(8px);transition:transform .15s;}
+.modal-overlay.show .modal{transform:translateY(0);}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line);}
+.modal-head h3{font-size:15.5px;font-weight:800;}
+.modal-body{padding:20px 22px;overflow-y:auto;}
+.modal-foot{padding:16px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;}
+.form-section-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--accent-strong);
+  margin:18px 0 10px;}
+.form-section-label:first-child{margin-top:0;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;}
+@media(max-width:560px){.form-grid{grid-template-columns:1fr;}}
+.form-grid .full{grid-column:1/-1;}
+.photo-placeholder{width:64px;height:64px;border-radius:14px;background:var(--surface-2);border:1.5px dashed var(--line-2);
+  display:flex;align-items:center;justify-content:center;color:var(--muted-2);flex:none;}
+
+#toastWrap{position:fixed;bottom:22px;right:22px;z-index:200;display:flex;flex-direction:column;gap:10px;}
+.toast{background:var(--ink);color:#fff;padding:13px 18px;border-radius:11px;font-size:13px;box-shadow:var(--shadow-lg);
+  display:flex;align-items:center;gap:10px;min-width:260px;animation:toastIn .18s ease;}
+.toast svg{width:16px;height:16px;color:#5FD3E0;flex:none;}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* ---------- stub / próximamente ---------- */
+.stub{padding:60px 30px;text-align:center;}
+.stub svg{width:46px;height:46px;color:var(--line-2);margin-bottom:16px;}
+.stub h3{font-size:17px;font-weight:800;color:var(--ink);margin-bottom:8px;}
+.stub p{font-size:13.5px;color:var(--muted);max-width:440px;margin:0 auto 6px;line-height:1.6;}
+.stub .fase-tag{display:inline-block;margin-top:14px;}
+
+/* ---------- ai banner ---------- */
+.ai-banner{background:linear-gradient(120deg,#0B1526,#12233F);color:#EAF1F6;border-radius:var(--radius-lg);
+  padding:26px 28px;display:flex;align-items:center;gap:20px;justify-content:space-between;flex-wrap:wrap;}
+.ai-banner svg{width:30px;height:30px;color:#5FD3E0;}
+.ai-banner h3{font-size:16px;font-weight:800;margin-bottom:4px;}
+.ai-banner p{font-size:12.5px;color:#9FB3CC;max-width:520px;line-height:1.55;}
+
+/* ---------- intel card ---------- */
+.intel-card{background:linear-gradient(135deg,#0B1526,#0E3A46);color:#fff;border-radius:var(--radius-lg);
+  padding:22px 24px;}
+.intel-head{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.intel-head svg{width:19px;height:19px;color:#5FD3E0;}
+.intel-head h3{font-size:14.5px;font-weight:800;}
+.intel-head .hint{font-size:11px;color:#7C93B0;margin-left:auto;}
+.intel-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+@media(max-width:900px){.intel-grid{grid-template-columns:repeat(2,1fr);}}
+.intel-tile{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px 16px;}
+.intel-tile .n{font-size:22px;font-weight:800;}
+.intel-tile .l{font-size:11.5px;color:#9FB3CC;margin-top:3px;}
+.intel-money{margin-top:14px;background:rgba(94,211,224,.12);border:1px solid rgba(94,211,224,.25);border-radius:12px;
+  padding:16px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.intel-money .n{font-size:24px;font-weight:800;color:#8FE4EE;}
+.intel-money .l{font-size:12px;color:#B8CBE0;}
+
+@media(max-width:1024px){
+  #app{grid-template-columns:var(--sidebar-w-collapsed) 1fr;}
+  #app .sidebar-brand, #app .sidebar-org, #app .nav-item span, #app .nav-item .nav-badge, #app .sidebar-user-info{display:none;}
+  #app .nav-item{justify-content:center;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================ LOGIN ============================================================ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg viewBox="0 0 48 48" fill="none"><path d="M6 24L19 40L41 6" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <b>VNL Medical</b>
+    </div>
+    <p class="login-tag"><strong>El sistema operativo de tu consultorio.</strong><br>Agenda. Pacientes. Expedientes. Consultas. Seguimiento.</p>
+
+    <div class="field"><label for="lgEmail">Correo electrónico</label>
+      <input id="lgEmail" type="email" placeholder="doctora@consultorio.mx" value="dra.fernanda@vnlmedical.demo"></div>
+    <div class="field"><label for="lgPass">Contraseña</label>
+      <input id="lgPass" type="password" placeholder="••••••••" value="demo1234"></div>
+    <button class="btn btn-primary btn-block" id="loginBtn" onclick="doLogin()">Iniciar sesión</button>
+    <p class="login-err" id="loginErr"></p>
+    <div class="login-divider">MODO DEMO</div>
+    <button class="btn btn-outline btn-block" onclick="doLogin()">Entrar con cuenta de demostración</button>
+    <p class="login-foot">Prototipo Fase 1 · Datos ficticios · Sin conexión a servidor</p>
+  </div>
+</div>
+
+<!-- ============================================================ APP ============================================================ -->
+<div id="app" class="hidden">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <svg viewBox="0 0 48 48" fill="none"><path d="M6 24L19 40L41 6" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="sidebar-brand"><b>VNL Medical</b><span>Sistema operativo del consultorio</span></div>
+    </div>
+    <div class="sidebar-org">
+      <b id="sbOrgName">Consultorio Dra. Ortega</b>
+      <span id="sbOrgSuc">Sucursal Polanco · Medicina General</span>
+    </div>
+    <nav class="sidebar-nav scroll-thin" id="sidebarNav"></nav>
+    <div class="sidebar-foot">
+      <div class="sidebar-user" onclick="toggleUserMenu(event)">
+        <div class="avatar">FO</div>
+        <div class="sidebar-user-info"><b>Dra. Fernanda Ortega</b><span>Médico general</span></div>
+      </div>
+      <button class="collapse-btn" onclick="toggleSidebar()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l-6-6 6-6M21 12H3"/></svg>
+        <span id="collapseLbl">Contraer menú</span>
+      </button>
+    </div>
+  </aside>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <div>
+        <div class="topbar-title" id="pageTitle">Inicio</div>
+        <div class="topbar-sub" id="pageSub">—</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="demo-badge"><span class="demo-dot"></span> Modo demo</span>
+      <button class="icon-btn" title="Notificaciones (demo)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+      </button>
+      <div class="user-menu-wrap">
+        <div class="user-chip" onclick="toggleUserMenu(event)">
+          <div class="avatar" style="width:28px;height:28px;font-size:11px;">FO</div>
+          <div><b>Dra. Ortega</b><span>Médico general</span></div>
+        </div>
+        <div class="dropdown hidden" id="userDropdown">
+          <a onclick="navigate('configuracion')">Mi perfil</a>
+          <a onclick="navigate('configuracion')">Configuración</a>
+          <hr>
+          <button class="danger" onclick="doLogout()">Cerrar sesión</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main scroll-thin" id="mainView"></main>
+</div>
+
+<div id="toastWrap"></div>
+<div class="modal-overlay" id="modalOverlay"><div class="modal" id="modalBox"></div></div>
+
+<script>
+'use strict';
+/* ============================================================
+   VNL MEDICAL — Fase 1 (prototipo)
+   - Sin Supabase. Sin fetch/XHR. Sin localStorage de datos clínicos.
+   - Todo el estado vive en memoria (variable DEMO). Al recargar la
+     página el demo regresa a su estado inicial — esto es intencional.
+   ============================================================ */
+
+/* ---------------- Iconos (SVG inline, sin CDN) ---------------- */
+const ICO = {
+  home:'<path d="M4 11l8-7 8 7"/><path d="M6 10v9a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1v-9"/>',
+  calendar:'<rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
+  users:'<circle cx="9" cy="8" r="3.3"/><path d="M2.5 20c.6-3.6 3.2-5.8 6.5-5.8s5.9 2.2 6.5 5.8"/><circle cx="17" cy="8.5" r="2.6"/><path d="M15.5 14.3c2.6.4 4.4 2.2 4.9 5.2"/>',
+  folder:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>',
+  clipboard:'<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2.5" width="6" height="3.5" rx="1"/><path d="M8.5 11h7M8.5 14.5h7M8.5 17.5h4"/>',
+  pill:'<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-30 12 12)"/><path d="M9.8 7.4l4.4 9.2" transform="rotate(-30 12 12)"/>',
+  flask:'<path d="M9 3h6M10 3v6.5L4.7 18a2 2 0 001.7 3h11.2a2 2 0 001.7-3L14 9.5V3"/><path d="M7.5 15h9"/>',
+  file:'<path d="M6 3h8l4 4v14a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v4h4"/>',
+  clock:'<circle cx="12" cy="12.5" r="8.3"/><path d="M12 8v5l3.3 2"/>',
+  chart:'<path d="M4 20V10M11 20V4M18 20v-7"/><path d="M2.5 20.5h19"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.6 6.6l2.1 2.1M17.3 15.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 17.4l2.1-2.1M17.3 8.7l2.1-2.1"/>',
+  sparkles:'<path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  chevRight:'<path d="M9 6l6 6-6 6"/>',
+  chevDown:'<path d="M6 9l6 6 6-6"/>',
+  alertTri:'<path d="M12 4L2.5 20h19L12 4z"/><path d="M12 10v4.2M12 17.2h.01"/>',
+  check:'<path d="M20 6.5L9 17.5l-5-5"/>',
+  arrowLeft:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  print:'<path d="M6 9V3h12v6M6 18h12v4H6v-4z"/><rect x="4" y="9" width="16" height="8" rx="1.5"/>',
+  stetho:'<path d="M6 3v6a4 4 0 008 0V3"/><path d="M10 13v2a5 5 0 0010 0v-1.5"/><circle cx="20" cy="12" r="1.6"/>',
+};
+function icon(name, cls){ return `<svg class="${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICO[name]||''}</svg>`; }
+
+/* ---------------- Helpers ---------------- */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+let _uid = 5000;
+function newId(prefix){ return prefix + '-' + (_uid++); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function money(n){ return '$' + Number(n).toLocaleString('es-MX'); }
+function fmtDate(iso, opts){ if(!iso) return '—'; const d = new Date(iso+'T12:00:00'); return d.toLocaleDateString('es-MX', opts||{day:'2-digit',month:'short',year:'numeric'}); }
+function fmtDateLong(iso){ return fmtDate(iso, {weekday:'long', day:'2-digit', month:'long', year:'numeric'}); }
+function initials(nombre, apP){ return ((nombre||' ')[0]+(apP||' ')[0]).toUpperCase(); }
+function today(){ return DEMO.hoy; }
+function daysBetween(a,b){ return Math.round((new Date(b)-new Date(a))/86400000); }
+function toast(msg, ic){
+  const el = document.createElement('div'); el.className='toast';
+  el.innerHTML = icon(ic||'check') + `<span>${esc(msg)}</span>`;
+  $('#toastWrap').appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .25s'; setTimeout(()=>el.remove(),250); }, 3200);
+}
+
+/* ============================================================
+   DATOS DEMO — 100% ficticios, no representan pacientes reales.
+   ============================================================ */
+const DEMO = { hoy: '2026-08-08' };
+
+DEMO.organizacion = { nombre:'Consultorio Dra. Ortega', sucursal:'Polanco', especialidad:'Medicina General' };
+DEMO.medico = { nombre:'Dra. Fernanda Ortega', cedula:'DEMO-0000000', especialidad:'Medicina General', rol:'Médico' };
+
+DEMO.pacientes = [
+  { id:'p1', nombre:'Camila', apP:'Torres', apM:'Vidal', edad:7, sexo:'F', telefono:'55 1234 0001', correo:'tutor.torres@demo.mx',
+    expediente:'DEMO-0001', medico:'Dra. Fernanda Ortega', sucursal:'Polanco',
+    alergias:['Amoxicilina'], alertas:['Asma leve — control estacional'],
+    diagnosticos:[{nombre:'Asma leve intermitente', estado:'activo', fecha:'2026-06-02'}],
+    medicamentos:[{nombre:'Salbutamol', dosis:'100mcg', via:'Inhalada', frecuencia:'Según crisis', desde:'2026-06-02', estado:'actual'}],
+    signos:{fecha:'2026-07-28', peso:'24 kg', talla:'122 cm', ta:'—', fc:'92 lpm', temp:'36.6°C', spo2:'98%', glucosa:'—'},
+    ultimaConsulta:'2026-07-28', proximaCita:'2026-08-08', seguimiento:{pendiente:true, motivo:'Control de asma post-temporada de polen', vence:'2026-08-15'},
+    consultas:[
+      { id:'c1', fecha:'2026-07-28', motivo:'Tos nocturna y sibilancias de 4 días', medico:'Dra. Fernanda Ortega',
+        signos:{peso:'24 kg', talla:'122 cm', ta:'—', fc:'92 lpm', temp:'36.6°C', spo2:'98%'},
+        exploracion:'Sibilancias espiratorias leves bilaterales. Sin tiraje. Buen estado general.',
+        valoracion:'Cuadro compatible con exacerbación leve de asma, probable desencadenante estacional.',
+        diagnostico:'Asma leve intermitente — exacerbación leve', tratamiento:'Salbutamol inhalado según necesidad, técnica inhalatoria revisada con tutor.',
+        indicaciones:'Evitar exposición a polvo/polen, hidratación abundante, vigilar dificultad respiratoria.', seguimiento:'Control en 2 semanas o antes si hay deterioro.' },
+    ],
+    recetas:[{ id:'r1', fecha:'2026-07-28', medico:'Dra. Fernanda Ortega',
+      items:[{nombre:'Salbutamol', presentacion:'Inhalador 100mcg', dosis:'2 disparos', via:'Inhalada', frecuencia:'Cada 6h según síntomas', duracion:'7 días', indicaciones:'Usar espaciador'}],
+      indicaciones:'Acudir a urgencias si hay dificultad para hablar o labios morados.' }],
+    estudios:[], documentos:[] },
+
+  { id:'p2', nombre:'Roberto', apP:'Salinas', apM:'Mejía', edad:58, sexo:'M', telefono:'55 1234 0002', correo:'roberto.salinas@demo.mx',
+    expediente:'DEMO-0002', medico:'Dra. Fernanda Ortega', sucursal:'Polanco',
+    alergias:[], alertas:['Hipertensión no controlada', 'Antecedente de infarto (2023)'],
+    diagnosticos:[{nombre:'Hipertensión arterial sistémica', estado:'activo', fecha:'2023-02-10'},{nombre:'Cardiopatía isquémica', estado:'activo', fecha:'2023-02-10'}],
+    medicamentos:[{nombre:'Losartán', dosis:'50mg', via:'Oral', frecuencia:'Cada 24h', desde:'2023-02-10', estado:'actual'},{nombre:'Atorvastatina', dosis:'20mg', via:'Oral', frecuencia:'Cada 24h', desde:'2023-02-10', estado:'actual'}],
+    signos:{fecha:'2026-08-01', peso:'88 kg', talla:'172 cm', ta:'148/94 mmHg', fc:'78 lpm', temp:'36.5°C', spo2:'97%', glucosa:'104 mg/dL'},
+    ultimaConsulta:'2026-08-01', proximaCita:null, seguimiento:{pendiente:true, motivo:'TA elevada — ajustar tratamiento y repetir en 2 semanas', vence:'2026-08-10'},
+    consultas:[
+      { id:'c2', fecha:'2026-08-01', motivo:'Revisión de control de hipertensión', medico:'Dra. Fernanda Ortega',
+        signos:{peso:'88 kg', talla:'172 cm', ta:'148/94 mmHg', fc:'78 lpm', temp:'36.5°C', spo2:'97%'},
+        exploracion:'Cardiopulmonar sin alteraciones agudas. Edema leve en miembros inferiores.',
+        valoracion:'Control subóptimo de TA pese a tratamiento actual. Sin datos de descompensación aguda.',
+        diagnostico:'Hipertensión arterial sistémica — control subóptimo', tratamiento:'Se mantiene Losartán, se refuerza apego y dieta baja en sodio.',
+        indicaciones:'Reducir sal, automedición de TA 2x/día, registrar en bitácora.', seguimiento:'Cita de control en 2 semanas con bitácora de presión.' },
+      { id:'c1b', fecha:'2026-05-14', motivo:'Consulta de seguimiento cardiovascular', medico:'Dra. Fernanda Ortega',
+        signos:{peso:'89 kg', talla:'172 cm', ta:'138/88 mmHg', fc:'74 lpm', temp:'36.4°C', spo2:'98%'},
+        exploracion:'Sin alteraciones relevantes a la exploración cardiopulmonar.',
+        valoracion:'Control aceptable, se mantiene esquema.', diagnostico:'Hipertensión arterial sistémica — controlada',
+        tratamiento:'Continúa Losartán 50mg y Atorvastatina 20mg.', indicaciones:'Actividad física moderada supervisada.', seguimiento:'Revisión en 3 meses.' },
+    ],
+    recetas:[{ id:'r2', fecha:'2026-08-01', medico:'Dra. Fernanda Ortega',
+      items:[{nombre:'Losartán', presentacion:'Tabletas 50mg', dosis:'1 tableta', via:'Oral', frecuencia:'Cada 24h', duracion:'30 días', indicaciones:'Tomar por la mañana'},
+             {nombre:'Atorvastatina', presentacion:'Tabletas 20mg', dosis:'1 tableta', via:'Oral', frecuencia:'Cada 24h', duracion:'30 días', indicaciones:'Tomar por la noche'}],
+      indicaciones:'Dieta baja en sodio y grasas saturadas. Suspender si presenta mialgias intensas y avisar.' }],
+    estudios:[{ id:'e1', tipo:'Laboratorio', nombre:'Perfil lipídico y glucosa', fecha:'2026-07-30', estado:'pendiente', observaciones:'Se solicitó en última consulta, en espera de resultado del laboratorio externo.' }],
+    documentos:[{ id:'d1', nombre:'Electrocardiograma_2026-02.pdf', tipo:'Estudio', fecha:'2026-02-11' }] },
+
+  { id:'p3', nombre:'Daniela', apP:'Reyes', apM:'Cortés', edad:29, sexo:'F', telefono:'55 1234 0003', correo:'daniela.reyes@demo.mx',
+    expediente:'DEMO-0003', medico:'Dra. Fernanda Ortega', sucursal:'Polanco',
+    alergias:['Sulfas'], alertas:[],
+    diagnosticos:[{nombre:'Gastritis leve', estado:'activo', fecha:'2026-07-20'}],
+    medicamentos:[{nombre:'Omeprazol', dosis:'20mg', via:'Oral', frecuencia:'Cada 24h', desde:'2026-07-20', estado:'actual'}],
+    signos:{fecha:'2026-07-20', peso:'61 kg', talla:'163 cm', ta:'112/72 mmHg', fc:'70 lpm', temp:'36.4°C', spo2:'99%', glucosa:'88 mg/dL'},
+    ultimaConsulta:'2026-07-20', proximaCita:'2026-08-08', seguimiento:{pendiente:false, motivo:'', vence:null},
+    consultas:[{ id:'c3', fecha:'2026-07-20', motivo:'Dolor epigástrico postprandial de 1 semana', medico:'Dra. Fernanda Ortega',
+      signos:{peso:'61 kg', talla:'163 cm', ta:'112/72 mmHg', fc:'70 lpm', temp:'36.4°C', spo2:'99%'},
+      exploracion:'Abdomen blando, doloroso a la palpación en epigastrio, sin datos de irritación peritoneal.',
+      valoracion:'Cuadro compatible con gastritis, sin datos de alarma.', diagnostico:'Gastritis leve', tratamiento:'Omeprazol 20mg, dieta blanda.',
+      indicaciones:'Evitar irritantes gástricos, café y alcohol.', seguimiento:'Control en 3 semanas si persisten síntomas.' }],
+    recetas:[{ id:'r3', fecha:'2026-07-20', medico:'Dra. Fernanda Ortega',
+      items:[{nombre:'Omeprazol', presentacion:'Cápsulas 20mg', dosis:'1 cápsula', via:'Oral', frecuencia:'Cada 24h en ayuno', duracion:'21 días', indicaciones:'30 min antes del desayuno'}],
+      indicaciones:'Dieta blanda, evitar irritantes gástricos.' }], estudios:[], documentos:[] },
+
+  { id:'p4', nombre:'Ignacio', apP:'Peña', apM:'Domínguez', edad:67, sexo:'M', telefono:'55 1234 0004', correo:'ignacio.pena@demo.mx',
+    expediente:'DEMO-0004', medico:'Dra. Fernanda Ortega', sucursal:'Polanco',
+    alergias:['Penicilina'], alertas:['Diabetes tipo 2', 'Riesgo de pie diabético'],
+    diagnosticos:[{nombre:'Diabetes mellitus tipo 2', estado:'activo', fecha:'2019-03-01'},{nombre:'Neuropatía periférica leve', estado:'activo', fecha:'2025-11-02'}],
+    medicamentos:[{nombre:'Metformina', dosis:'850mg', via:'Oral', frecuencia:'Cada 12h', desde:'2019-03-01', estado:'actual'}],
+    signos:{fecha:'2026-06-10', peso:'79 kg', talla:'168 cm', ta:'132/84 mmHg', fc:'80 lpm', temp:'36.5°C', spo2:'96%', glucosa:'162 mg/dL'},
+    ultimaConsulta:'2026-06-10', proximaCita:null, seguimiento:{pendiente:true, motivo:'No ha regresado desde control de junio — revisar pie diabético', vence:'2026-08-01'},
+    consultas:[{ id:'c4', fecha:'2026-06-10', motivo:'Control metabólico trimestral', medico:'Dra. Fernanda Ortega',
+      signos:{peso:'79 kg', talla:'168 cm', ta:'132/84 mmHg', fc:'80 lpm', temp:'36.5°C', spo2:'96%'},
+      exploracion:'Pies con sensibilidad disminuida en dedos, sin lesiones activas. Pulsos distales presentes.',
+      valoracion:'Control glucémico subóptimo, neuropatía periférica leve estable.', diagnostico:'Diabetes mellitus tipo 2 — control subóptimo',
+      tratamiento:'Continúa Metformina, se refuerza plan nutricional.', indicaciones:'Revisión diaria de pies, calzado adecuado.', seguimiento:'Control en 6-8 semanas, no se ha presentado.' }],
+    recetas:[], estudios:[{ id:'e2', tipo:'Laboratorio', nombre:'Hemoglobina glucosilada (HbA1c)', fecha:'2026-06-08', estado:'listo', observaciones:'HbA1c 7.8% — control subóptimo.' }],
+    documentos:[] },
+
+  { id:'p5', nombre:'Valentina', apP:'Gómez', apM:'Sandoval', edad:41, sexo:'F', telefono:'55 1234 0005', correo:'valentina.gomez@demo.mx',
+    expediente:'DEMO-0005', medico:'Dra. Fernanda Ortega', sucursal:'Polanco',
+    alergias:[], alertas:[],
+    diagnosticos:[{nombre:'Migraña sin aura', estado:'activo', fecha:'2026-05-15'}],
+    medicamentos:[{nombre:'Sumatriptán', dosis:'50mg', via:'Oral', frecuencia:'Según crisis', desde:'2026-05-15', estado:'actual'}],
+    signos:{fecha:'2026-07-15', peso:'64 kg', talla:'160 cm', ta:'118/76 mmHg', fc:'72 lpm', temp:'36.5°C', spo2:'99%', glucosa:'—'},
+    ultimaConsulta:'2026-07-15', proximaCita:'2026-08-08', seguimiento:{pendiente:false, motivo:'', vence:null},
+    consultas:[{ id:'c5', fecha:'2026-07-15', motivo:'Seguimiento de migraña', medico:'Dra. Fernanda Ortega',
+      signos:{peso:'64 kg', talla:'160 cm', ta:'118/76 mmHg', fc:'72 lpm', temp:'36.5°C', spo2:'99%'},
+      exploracion:'Neurológico sin alteraciones focales.', valoracion:'Buena respuesta al tratamiento, reducción de frecuencia de crisis.',
+      diagnostico:'Migraña sin aura — control adecuado', tratamiento:'Continúa Sumatriptán de rescate.', indicaciones:'Diario de crisis, higiene de sueño.', seguimiento:'Control en 4 semanas.' }],
+    recetas:[{ id:'r5', fecha:'2026-07-15', medico:'Dra. Fernanda Ortega',
+      items:[{nombre:'Sumatriptán', presentacion:'Tabletas 50mg', dosis:'1 tableta', via:'Oral', frecuencia:'Al inicio de crisis, máx 2/día', duracion:'Rescate', indicaciones:'No exceder 9 días al mes'}],
+      indicaciones:'Registrar crisis en diario de migraña.' }], estudios:[], documentos:[] },
+
+  { id:'p6', nombre:'José Luis', apP:'Bautista', apM:'Cruz', edad:45, sexo:'M', telefono:'55 1234 0006', correo:'jl.bautista@demo.mx',
+    expediente:'DEMO-0006', medico:'Dra. Fernanda Ortega', sucursal:'Polanco', alergias:[], alertas:['Sin próxima cita agendada'],
+    diagnosticos:[{nombre:'Dislipidemia', estado:'activo', fecha:'2026-04-02'}],
+    medicamentos:[], signos:{fecha:'2026-04-02', peso:'92 kg', talla:'175 cm', ta:'126/82 mmHg', fc:'76 lpm', temp:'36.6°C', spo2:'98%', glucosa:'96 mg/dL'},
+    ultimaConsulta:'2026-04-02', proximaCita:null, seguimiento:{pendiente:false, motivo:'', vence:null},
+    consultas:[], recetas:[], estudios:[], documentos:[] },
+
+  { id:'p7', nombre:'Ximena', apP:'Castillo', apM:'Núñez', edad:23, sexo:'F', telefono:'55 1234 0007', correo:'ximena.castillo@demo.mx',
+    expediente:'DEMO-0007', medico:'Dra. Fernanda Ortega', sucursal:'Polanco', alergias:[], alertas:[],
+    diagnosticos:[], medicamentos:[], signos:{fecha:'2026-03-11', peso:'58 kg', talla:'165 cm', ta:'110/70 mmHg', fc:'68 lpm', temp:'36.4°C', spo2:'99%', glucosa:'—'},
+    ultimaConsulta:'2026-03-11', proximaCita:null, seguimiento:{pendiente:false, motivo:'', vence:null}, consultas:[], recetas:[], estudios:[], documentos:[] },
+
+  { id:'p8', nombre:'Marco Antonio', apP:'Rivas', apM:'León', edad:52, sexo:'M', telefono:'55 1234 0008', correo:'marco.rivas@demo.mx',
+    expediente:'DEMO-0008', medico:'Dra. Fernanda Ortega', sucursal:'Polanco', alergias:['Ibuprofeno'], alertas:['Resultado de estudio pendiente de revisión'],
+    diagnosticos:[{nombre:'Lumbalgia mecánica', estado:'activo', fecha:'2026-07-22'}], medicamentos:[{nombre:'Naproxeno', dosis:'250mg', via:'Oral', frecuencia:'Cada 12h', desde:'2026-07-22', estado:'actual'}],
+    signos:{fecha:'2026-07-22', peso:'85 kg', talla:'178 cm', ta:'124/80 mmHg', fc:'74 lpm', temp:'36.5°C', spo2:'98%', glucosa:'—'},
+    ultimaConsulta:'2026-07-22', proximaCita:'2026-08-09', seguimiento:{pendiente:false, motivo:'', vence:null},
+    consultas:[], recetas:[], estudios:[{ id:'e3', tipo:'Imagenología', nombre:'Radiografía de columna lumbar', fecha:'2026-07-23', estado:'pendiente', observaciones:'En espera de interpretación radiológica.' }], documentos:[] },
+
+  { id:'p9', nombre:'Eduardo', apP:'Villareal', apM:'Soto', edad:61, sexo:'M', telefono:'55 1234 0009', correo:'eduardo.villareal@demo.mx',
+    expediente:'DEMO-0009', medico:'Dra. Fernanda Ortega', sucursal:'Polanco', alergias:[], alertas:[],
+    diagnosticos:[{nombre:'Hipotiroidismo', estado:'activo', fecha:'2021-09-01'}], medicamentos:[{nombre:'Levotiroxina', dosis:'75mcg', via:'Oral', frecuencia:'Cada 24h', desde:'2021-09-01', estado:'actual'}],
+    signos:{fecha:'2026-05-19', peso:'80 kg', talla:'170 cm', ta:'120/78 mmHg', fc:'70 lpm', temp:'36.4°C', spo2:'98%', glucosa:'—'},
+    ultimaConsulta:'2026-05-19', proximaCita:null, seguimiento:{pendiente:false, motivo:'', vence:null}, consultas:[], recetas:[], estudios:[], documentos:[] },
+
+  { id:'p10', nombre:'Paulina', apP:'Márquez', apM:'Ibarra', edad:36, sexo:'F', telefono:'55 1234 0010', correo:'paulina.marquez@demo.mx',
+    expediente:'DEMO-0010', medico:'Dra. Fernanda Ortega', sucursal:'Polanco', alergias:[], alertas:[],
+    diagnosticos:[{nombre:'Hipotiroidismo subclínico', estado:'presuntivo', fecha:'2026-07-05'}], medicamentos:[],
+    signos:{fecha:'2026-07-05', peso:'66 kg', talla:'161 cm', ta:'114/72 mmHg', fc:'74 lpm', temp:'36.5°C', spo2:'99%', glucosa:'—'},
+    ultimaConsulta:'2026-07-05', proximaCita:'2026-08-08', seguimiento:{pendiente:true, motivo:'Revisar perfil tiroideo de control', vence:'2026-08-12'},
+    consultas:[], recetas:[], estudios:[{id:'e4', tipo:'Laboratorio', nombre:'Perfil tiroideo (TSH, T4L)', fecha:'2026-07-05', estado:'listo', observaciones:'TSH ligeramente elevada, se solicita control en 6 semanas.'}], documentos:[] },
+
+  { id:'p11', nombre:'Héctor Manuel', apP:'Aguilar', apM:'Ríos', edad:49, sexo:'M', telefono:'55 1234 0011', correo:'hector.aguilar@demo.mx',
+    expediente:'DEMO-0011', medico:'Dra. Fernanda Ortega', sucursal:'Polanco', alergias:[], alertas:['No ha regresado en más de 4 meses'],
+    diagnosticos:[{nombre:'Sobrepeso', estado:'activo', fecha:'2026-02-14'}], medicamentos:[],
+    signos:{fecha:'2026-02-14', peso:'96 kg', talla:'174 cm', ta:'130/86 mmHg', fc:'80 lpm', temp:'36.6°C', spo2:'97%', glucosa:'102 mg/dL'},
+    ultimaConsulta:'2026-02-14', proximaCita:null, seguimiento:{pendiente:true, motivo:'Plan nutricional sin seguimiento registrado', vence:'2026-07-01'},
+    consultas:[], recetas:[], estudios:[], documentos:[] },
+
+  { id:'p12', nombre:'Renata', apP:'Solís', apM:'Paredes', edad:19, sexo:'F', telefono:'55 1234 0012', correo:'renata.solis@demo.mx',
+    expediente:'DEMO-0012', medico:'Dra. Fernanda Ortega', sucursal:'Polanco', alergias:[], alertas:[],
+    diagnosticos:[], medicamentos:[], signos:{fecha:'2026-06-30', peso:'55 kg', talla:'158 cm', ta:'108/68 mmHg', fc:'72 lpm', temp:'36.3°C', spo2:'99%', glucosa:'—'},
+    ultimaConsulta:'2026-06-30', proximaCita:null, seguimiento:{pendiente:false, motivo:'', vence:null}, consultas:[], recetas:[], estudios:[], documentos:[] },
+
+  { id:'p13', nombre:'Arturo', apP:'Beltrán', apM:'Chávez', edad:73, sexo:'M', telefono:'55 1234 0013', correo:'arturo.beltran@demo.mx',
+    expediente:'DEMO-0013', medico:'Dra. Fernanda Ortega', sucursal:'Polanco', alergias:['Aspirina'], alertas:['Adulto mayor — riesgo de caídas'],
+    diagnosticos:[{nombre:'Osteoartrosis de rodilla', estado:'activo', fecha:'2025-08-19'}], medicamentos:[{nombre:'Paracetamol', dosis:'500mg', via:'Oral', frecuencia:'Cada 8h si dolor', desde:'2025-08-19', estado:'actual'}],
+    signos:{fecha:'2026-06-02', peso:'74 kg', talla:'166 cm', ta:'136/84 mmHg', fc:'76 lpm', temp:'36.5°C', spo2:'96%', glucosa:'—'},
+    ultimaConsulta:'2026-06-02', proximaCita:'2026-08-08', seguimiento:{pendiente:false, motivo:'', vence:null}, consultas:[], recetas:[], estudios:[], documentos:[] },
+
+  { id:'p14', nombre:'Fernanda', apP:'Ortega', apM:'Ramírez', edad:34, sexo:'F', telefono:'55 1234 0014', correo:'fer.ortegar@demo.mx',
+    expediente:'DEMO-0014', medico:'Dra. Fernanda Ortega', sucursal:'Polanco', alergias:[], alertas:[],
+    diagnosticos:[{nombre:'Anemia ferropénica leve', estado:'activo', fecha:'2026-07-30'}], medicamentos:[{nombre:'Sulfato ferroso', dosis:'325mg', via:'Oral', frecuencia:'Cada 24h', desde:'2026-07-30', estado:'actual'}],
+    signos:{fecha:'2026-07-30', peso:'59 kg', talla:'162 cm', ta:'104/68 mmHg', fc:'82 lpm', temp:'36.4°C', spo2:'99%', glucosa:'—'},
+    ultimaConsulta:'2026-07-30', proximaCita:'2026-08-08', seguimiento:{pendiente:false, motivo:'', vence:null}, consultas:[], recetas:[], estudios:[], documentos:[] },
+];
+
+/* Rellena expedientes "ligeros" con historia sintética coherente, para que
+   ningún expediente se sienta vacío sin tener que redactar 14 historias
+   completas a mano. Nunca sobrescribe datos ya definidos arriba. */
+function ensureHistory(p){
+  if(p.consultas.length===0 && p.diagnosticos.length>0){
+    p.consultas.push({ id:newId('c'), fecha:p.ultimaConsulta, motivo:'Consulta de seguimiento — ' + p.diagnosticos[0].nombre, medico:p.medico,
+      signos:{peso:p.signos.peso, talla:p.signos.talla, ta:p.signos.ta, fc:p.signos.fc, temp:p.signos.temp, spo2:p.signos.spo2},
+      exploracion:'Exploración dirigida sin hallazgos agudos relevantes.',
+      valoracion:'Evolución acorde a lo esperado para su diagnóstico de base.',
+      diagnostico:p.diagnosticos[0].nombre, tratamiento:p.medicamentos.length? ('Continúa ' + p.medicamentos.map(m=>m.nombre).join(', ') + '.') : 'Manejo no farmacológico.',
+      indicaciones:'Continuar indicaciones previas y acudir antes si hay cambios.', seguimiento:'Próximo control según evolución.' });
+  }
+  if(p.consultas.length===0){
+    p.consultas.push({ id:newId('c'), fecha:p.ultimaConsulta, motivo:'Consulta general', medico:p.medico,
+      signos:{peso:p.signos.peso, talla:p.signos.talla, ta:p.signos.ta, fc:p.signos.fc, temp:p.signos.temp, spo2:p.signos.spo2},
+      exploracion:'Exploración física general sin alteraciones significativas.', valoracion:'Paciente estable, sin datos de alarma.',
+      diagnostico:'Sin diagnóstico activo registrado', tratamiento:'No se requiere tratamiento farmacológico por el momento.',
+      indicaciones:'Mantener hábitos saludables.', seguimiento:'Sin seguimiento estrecho requerido.' });
+  }
+}
+DEMO.pacientes.forEach(ensureHistory);
+
+/* Agenda de hoy */
+DEMO.citasHoy = [
+  { id:'a1', hora:'08:30', pacienteId:'p13', motivo:'Control de osteoartrosis', medico:'Dra. Fernanda Ortega', duracion:30, estado:'completada' },
+  { id:'a2', hora:'09:00', pacienteId:'p5',  motivo:'Seguimiento de migraña', medico:'Dra. Fernanda Ortega', duracion:20, estado:'completada' },
+  { id:'a3', hora:'09:30', pacienteId:'p3',  motivo:'Revisión de gastritis', medico:'Dra. Fernanda Ortega', duracion:20, estado:'en_consulta' },
+  { id:'a4', hora:'10:00', pacienteId:'p1',  motivo:'Control de asma', medico:'Dra. Fernanda Ortega', duracion:20, estado:'espera' },
+  { id:'a5', hora:'10:30', pacienteId:'p14', motivo:'Seguimiento de anemia', medico:'Dra. Fernanda Ortega', duracion:20, estado:'confirmada' },
+  { id:'a6', hora:'11:15', pacienteId:'p10', motivo:'Resultados de perfil tiroideo', medico:'Dra. Fernanda Ortega', duracion:20, estado:'confirmada' },
+  { id:'a7', hora:'12:00', pacienteId:null,  pacienteNombre:'Sofía Elena Cordero', motivo:'Primera vez — dolor articular', medico:'Dra. Fernanda Ortega', duracion:30, estado:'pendiente' },
+  { id:'a8', hora:'12:30', pacienteId:null,  pacienteNombre:'Julián Espinoza Ley', motivo:'Chequeo general', medico:'Dra. Fernanda Ortega', duracion:20, estado:'cancelada' },
+  { id:'a9', hora:'13:00', pacienteId:null,  pacienteNombre:'Rocío Fuentes Alba', motivo:'Control post-consulta', medico:'Dra. Fernanda Ortega', duracion:20, estado:'no_asistio' },
+];
+
+const ESTADO_TXT = { confirmada:'Confirmada', pendiente:'Por confirmar', espera:'En espera', en_consulta:'En consulta', completada:'Completada', cancelada:'Cancelada', no_asistio:'No asistió' };
+
+/* ============================================================
+   ESTADO DE SESIÓN / NAVEGACIÓN
+   ============================================================ */
+let SESSION = false;
+let sidebarCollapsed = false;
+
+const NAV = [
+  { section:null, items:[ {r:'dashboard', label:'Inicio', ico:'home'} ] },
+  { section:'Operación diaria', items:[
+    {r:'agenda', label:'Agenda', ico:'calendar'},
+    {r:'pacientes', label:'Pacientes', ico:'users'},
+    {r:'seguimiento', label:'Seguimiento', ico:'clock', badge: ()=>pacientesQueRequierenAtencion().length },
+  ]},
+  { section:'Clínico', items:[
+    {r:'expedientes', label:'Expedientes', ico:'folder'},
+    {r:'consultas', label:'Consultas', ico:'stetho'},
+    {r:'recetas', label:'Recetas', ico:'pill'},
+    {r:'estudios', label:'Estudios', ico:'flask'},
+    {r:'documentos', label:'Documentos', ico:'file'},
+  ]},
+  { section:'Gestión', items:[
+    {r:'reportes', label:'Reportes', ico:'chart'},
+    {r:'configuracion', label:'Configuración', ico:'gear'},
+  ]},
+  { section:'Inteligencia', items:[
+    {r:'ia', label:'Asistente IA', ico:'sparkles', tag:'Próximamente'},
+  ]},
+];
+
+function renderSidebar(){
+  const route = currentRoute().base;
+  let html = '';
+  NAV.forEach(group => {
+    if(group.section) html += `<div class="sidebar-section-label">${group.section}</div>`;
+    group.items.forEach(it => {
+      const active = route===it.r ? 'active' : '';
+      const badge = it.badge ? it.badge() : null;
+      html += `<div class="nav-item ${active}" onclick="navigate('${it.r}')">
+        ${icon(it.ico)}<span>${it.label}</span>
+        ${it.tag?`<span class="nav-badge">${it.tag}</span>`:''}
+        ${badge?`<span class="nav-badge">${badge}</span>`:''}
+      </div>`;
+    });
+  });
+  $('#sidebarNav').innerHTML = html;
+}
+
+function toggleSidebar(){
+  sidebarCollapsed = !sidebarCollapsed;
+  $('#app').classList.toggle('collapsed', sidebarCollapsed);
+  $('#collapseLbl').textContent = sidebarCollapsed ? 'Expandir menú' : 'Contraer menú';
+}
+function toggleUserMenu(e){ e.stopPropagation(); $('#userDropdown').classList.toggle('hidden'); }
+document.addEventListener('click', ()=> $('#userDropdown')?.classList.add('hidden'));
+
+/* ---------------- Router ---------------- */
+function currentRoute(){
+  const h = (location.hash||'#/dashboard').replace(/^#\/?/, '');
+  const parts = h.split('/').filter(Boolean);
+  return { base: parts[0]||'dashboard', a: parts[1], b: parts[2] };
+}
+function navigate(route){ location.hash = '#/' + route; }
+window.addEventListener('hashchange', render);
+
+const TITLES = {
+  dashboard:['Inicio','Resumen del día · '+fmtDateLong(today())],
+  agenda:['Agenda','Citas del consultorio'],
+  pacientes:['Pacientes','Buscar y gestionar pacientes'],
+  expedientes:['Expedientes','Selecciona un paciente para abrir su expediente'],
+  seguimiento:['Seguimiento','Pacientes que requieren atención'],
+  consultas:['Consultas','Historial de consultas registradas'],
+  consultaForm:['Nueva consulta','Registro de la consulta en curso'],
+  recetas:['Recetas','Recetas emitidas'],
+  estudios:['Estudios','Laboratorio e imagenología'],
+  documentos:['Documentos','Archivos asociados a pacientes'],
+  reportes:['Reportes','Productividad y operación'],
+  configuracion:['Configuración','Consultorio y preferencias'],
+  ia:['Asistente IA','Próximamente'],
+};
+
+function render(){
+  if(!SESSION) return;
+  renderSidebar();
+  const rt = currentRoute();
+  const el = $('#mainView');
+  let html = '';
+  switch(rt.base){
+    case 'dashboard': html = viewDashboard(); setTitle('dashboard'); break;
+    case 'agenda': html = viewAgenda(); setTitle('agenda'); break;
+    case 'pacientes': html = viewPacientes(); setTitle('pacientes'); break;
+    case 'expedientes': html = viewExpedientesIndex(); setTitle('expedientes'); break;
+    case 'seguimiento': html = viewSeguimiento(); setTitle('seguimiento'); break;
+    case 'consultas': html = viewConsultasIndex(); setTitle('consultas'); break;
+    case 'recetas': html = rt.a ? viewReceta(rt.a, rt.b) : viewRecetasIndex(); if(!rt.a) setTitle('recetas'); break;
+    case 'estudios': html = viewEstudiosIndex(); setTitle('estudios'); break;
+    case 'documentos': html = viewStub('Documentos', 'Aquí vivirán identificaciones, consentimientos, fotografías clínicas y documentos administrativos de cada paciente, con almacenamiento seguro.', 'Fase 6'); setTitle('documentos'); break;
+    case 'reportes': html = viewStub('Reportes', 'Pacientes nuevos, consultas, citas, cancelaciones y productividad — una vez que la operación clínica diaria esté sólida.', 'Fase 7'); setTitle('reportes'); break;
+    case 'configuracion': html = viewConfiguracion(); setTitle('configuracion'); break;
+    case 'ia': html = viewIA(); setTitle('ia'); break;
+    case 'paciente': html = viewPaciente(rt.a, rt.b||'resumen'); setPatientTitle(rt.a); break;
+    case 'consulta': html = viewConsulta(rt.a); setTitle('consultaForm'); break;
+    default: html = viewDashboard(); setTitle('dashboard');
+  }
+  el.innerHTML = html;
+  el.scrollTop = 0;
+  if(rt.base==='consulta') initConsultaForm(rt.a);
+}
+function setTitle(key, override){
+  const t = TITLES[key]||['VNL Medical','—'];
+  $('#pageTitle').textContent = override || t[0];
+  $('#pageSub').textContent = t[1];
+}
+function setPatientTitle(id){
+  const p = getPaciente(id);
+  $('#pageTitle').textContent = p ? (p.nombre+' '+p.apP) : 'Paciente';
+  $('#pageSub').textContent = p ? ('Expediente ' + p.expediente) : '';
+}
+
+function getPaciente(id){ return DEMO.pacientes.find(p=>p.id===id); }
+
+/* ============================================================
+   LOGIN
+   ============================================================ */
+function doLogin(){
+  const email = $('#lgEmail').value.trim();
+  if(!email){ $('#loginErr').textContent = 'Ingresa un correo para continuar.'; return; }
+  $('#loginErr').textContent = '';
+  const btn = $('#loginBtn'); btn.textContent = 'Ingresando…'; btn.disabled = true;
+  setTimeout(()=>{
+    SESSION = true;
+    $('#loginScreen').classList.add('hidden');
+    $('#app').classList.remove('hidden');
+    if(!location.hash) location.hash = '#/dashboard';
+    render();
+  }, 380);
+}
+function doLogout(){
+  SESSION = false;
+  $('#app').classList.add('hidden');
+  $('#loginScreen').classList.remove('hidden');
+  location.hash = '';
+  toast('Sesión cerrada','check');
+}
+
+/* ============================================================
+   VISTA: DASHBOARD
+   ============================================================ */
+function viewDashboard(){
+  const citas = DEMO.citasHoy;
+  const atendidos = citas.filter(c=>c.estado==='completada').length;
+  const pendientes = citas.filter(c=>['confirmada','pendiente','espera','en_consulta'].includes(c.estado)).length;
+  const canceladas = citas.filter(c=>c.estado==='cancelada'||c.estado==='no_asistio').length;
+  const espacios = 5;
+
+  const atencion = pacientesQueRequierenAtencion().slice(0,5);
+
+  return `
+  <div class="grid grid-5" style="margin-bottom:22px">
+    <div class="card kpi c-accent"><div class="bar"></div><div class="n">${citas.length}</div><div class="l">Consultas de hoy</div></div>
+    <div class="card kpi c-ok"><div class="bar"></div><div class="n">${atendidos}</div><div class="l">Pacientes atendidos</div></div>
+    <div class="card kpi c-warn"><div class="bar"></div><div class="n">${pendientes}</div><div class="l">Pacientes pendientes</div></div>
+    <div class="card kpi c-danger"><div class="bar"></div><div class="n">${canceladas}</div><div class="l">Canceladas / no asistió</div></div>
+    <div class="card kpi c-muted"><div class="bar"></div><div class="n">${espacios}</div><div class="l">Espacios disponibles</div></div>
+  </div>
+
+  <div class="grid grid-2" style="align-items:start;margin-bottom:22px">
+    <div class="card">
+      <div class="card-head"><h3>Agenda inmediata</h3><span class="hint" onclick="navigate('agenda')" style="cursor:pointer;color:var(--accent-strong);font-weight:700">Ver agenda completa →</span></div>
+      ${citas.slice(0,6).map(c => agendaRow(c)).join('')}
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Pacientes que requieren atención</h3></div>
+      ${atencion.length ? atencion.map(a => `
+        <div class="list-row" style="cursor:pointer" onclick="navigate('paciente/${a.p.id}')">
+          <div class="avatar" style="width:32px;height:32px;font-size:11px">${initials(a.p.nombre,a.p.apP)}</div>
+          <div class="grow">
+            <div style="font-size:13px;font-weight:700">${esc(a.p.nombre)} ${esc(a.p.apP)}</div>
+            <div style="font-size:11.5px;color:var(--muted)">${esc(a.reason)}</div>
+          </div>
+          <span class="tag ${a.kind==='danger'?'tag-danger':'tag-warn'}">${esc(a.tagLabel)}</span>
+        </div>`).join('') : `<div class="empty-state"><b>Sin pendientes</b><p>No hay pacientes que requieran atención inmediata.</p></div>`}
+    </div>
+  </div>
+
+  <div class="intel-card">
+    <div class="intel-head">${icon('sparkles')}<h3>Inteligencia del consultorio</h3><span class="hint">Representación conceptual — sin cálculos automáticos todavía</span></div>
+    <div class="intel-grid">
+      <div class="intel-tile"><div class="n">13</div><div class="l">Pacientes requieren seguimiento</div></div>
+      <div class="intel-tile"><div class="n">8</div><div class="l">Pacientes no han regresado</div></div>
+      <div class="intel-tile"><div class="n">4</div><div class="l">Resultados pendientes de revisión</div></div>
+      <div class="intel-tile"><div class="n">5</div><div class="l">Espacios disponibles esta semana</div></div>
+    </div>
+    <div class="intel-money">
+      <div><div class="n">$18,400</div><div class="l">en consultas potenciales de seguimiento</div></div>
+      <span class="demo-badge" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#8FE4EE">Vista previa conceptual</span>
+    </div>
+  </div>`;
+}
+
+function agendaRow(c){
+  const p = c.pacienteId ? getPaciente(c.pacienteId) : null;
+  const nombre = p ? (p.nombre+' '+p.apP) : (c.pacienteNombre||'Paciente');
+  const clickable = p ? `onclick="navigate('paciente/${p.id}')"` : '';
+  return `<div class="list-row" style="${p?'cursor:pointer':''}" ${clickable}>
+    <div style="width:52px;font-size:13px;font-weight:800;color:var(--ink)">${c.hora}</div>
+    <div class="grow">
+      <div style="font-size:13px;font-weight:700">${esc(nombre)}</div>
+      <div style="font-size:11.5px;color:var(--muted)">${esc(c.motivo)} · ${c.duracion} min</div>
+    </div>
+    <span class="pill pill-${c.estado}">${ESTADO_TXT[c.estado]}</span>
+  </div>`;
+}
+
+function pacientesQueRequierenAtencion(){
+  const out = [];
+  DEMO.pacientes.forEach(p=>{
+    if(p.seguimiento.pendiente){
+      const overdue = p.seguimiento.vence && new Date(p.seguimiento.vence) < new Date(today());
+      out.push({p, reason:p.seguimiento.motivo, kind: overdue?'danger':'warn', tagLabel: overdue?'Vencido':'Seguimiento'});
+    } else if(!p.proximaCita){
+      out.push({p, reason:'Sin próxima cita agendada', kind:'warn', tagLabel:'Sin cita'});
+    }
+    const pend = p.estudios.find(e=>e.estado==='pendiente');
+    if(pend) out.push({p, reason:'Resultado pendiente: '+pend.nombre, kind:'warn', tagLabel:'Resultado'});
+  });
+  return out;
+}
+
+/* ============================================================
+   VISTA: AGENDA
+   ============================================================ */
+let agendaModo = 'dia';
+function viewAgenda(){
+  const dias = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+  return `
+  <div class="flex" style="justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px;flex-wrap:wrap">
+    <div class="chip-row">
+      <span class="chip ${agendaModo==='dia'?'active':''}" onclick="setAgendaModo('dia')">Día</span>
+      <span class="chip ${agendaModo==='semana'?'active':''}" onclick="setAgendaModo('semana')">Semana</span>
+    </div>
+    <div style="font-size:13px;color:var(--muted);font-weight:700">${fmtDateLong(today())}</div>
+  </div>
+  ${agendaModo==='dia' ? `
+    <div class="card">
+      <div class="card-head"><h3>Citas de hoy (${DEMO.citasHoy.length})</h3><span class="hint">Toca una cita para abrir al paciente</span></div>
+      ${DEMO.citasHoy.map(c=>agendaRow(c)).join('')}
+    </div>` : `
+    <div class="grid grid-3" style="grid-template-columns:repeat(7,1fr);gap:10px">
+      ${dias.map((d,i)=>{
+        const isHoy = i===4; // Viernes demo = hoy
+        const citasDia = isHoy ? DEMO.citasHoy : [];
+        return `<div class="card" style="min-height:200px">
+          <div class="card-head" style="padding:12px 14px;${isHoy?'background:var(--accent-soft)':''}">
+            <h3 style="font-size:12px">${d}${isHoy?' · hoy':''}</h3>
+          </div>
+          <div style="padding:8px">
+            ${citasDia.length? citasDia.map(c=>{
+              const p = c.pacienteId?getPaciente(c.pacienteId):null;
+              return `<div onclick="${p?`navigate('paciente/${p.id}')`:''}" style="cursor:${p?'pointer':'default'};font-size:11px;padding:7px 8px;border-radius:8px;margin-bottom:5px;background:var(--surface-2);border-left:3px solid var(--accent)">
+                <b>${c.hora}</b> ${esc((p?p.nombre+' '+p.apP:c.pacienteNombre)||'').split(' ').slice(0,2).join(' ')}
+              </div>`;
+            }).join('') : `<div style="padding:14px;text-align:center;color:var(--muted-2);font-size:11px">Sin citas</div>`}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`}
+  `;
+}
+function setAgendaModo(m){ agendaModo=m; render(); }
+
+/* ============================================================
+   VISTA: PACIENTES
+   ============================================================ */
+let pacientesFiltro = '';
+let pacientesChip = 'todos';
+function viewPacientes(){
+  let list = DEMO.pacientes.filter(matchPaciente);
+  if(pacientesChip==='seguimiento') list = list.filter(p=>p.seguimiento.pendiente);
+  if(pacientesChip==='sincita') list = list.filter(p=>!p.proximaCita);
+  return `
+  <div style="margin-bottom:16px" class="searchbar">
+    ${icon('search')}
+    <input placeholder="Buscar por nombre, teléfono, correo o expediente…" value="${esc(pacientesFiltro)}" oninput="setPacientesFiltro(this.value)">
+    <button class="btn btn-primary btn-sm" onclick="openNuevoPaciente()">${icon('plus')} Nuevo paciente</button>
+  </div>
+  <div class="chip-row" style="margin-bottom:16px">
+    <span class="chip ${pacientesChip==='todos'?'active':''}" onclick="setPacientesChip('todos')">Todos (${DEMO.pacientes.length})</span>
+    <span class="chip ${pacientesChip==='seguimiento'?'active':''}" onclick="setPacientesChip('seguimiento')">Con seguimiento pendiente (${DEMO.pacientes.filter(p=>p.seguimiento.pendiente).length})</span>
+    <span class="chip ${pacientesChip==='sincita'?'active':''}" onclick="setPacientesChip('sincita')">Sin próxima cita (${DEMO.pacientes.filter(p=>!p.proximaCita).length})</span>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th>Paciente</th><th>Edad / sexo</th><th>Última consulta</th><th>Próxima cita</th><th>Diagnóstico activo</th><th>Seguimiento</th></tr></thead>
+      <tbody>
+        ${list.map(p=>`
+          <tr onclick="navigate('paciente/${p.id}')">
+            <td><div class="flex" style="align-items:center;gap:10px">
+              <div class="avatar" style="width:32px;height:32px;font-size:11px">${initials(p.nombre,p.apP)}</div>
+              <div><div style="font-weight:700">${esc(p.nombre)} ${esc(p.apP)} ${esc(p.apM)}</div><div style="font-size:11px;color:var(--muted-2)">${p.expediente}</div></div>
+            </div></td>
+            <td>${p.edad} años · ${p.sexo==='F'?'Femenino':'Masculino'}</td>
+            <td>${fmtDate(p.ultimaConsulta)}</td>
+            <td>${p.proximaCita?fmtDate(p.proximaCita):'<span style="color:var(--muted-2)">Sin agendar</span>'}</td>
+            <td>${p.diagnosticos.filter(d=>d.estado==='activo')[0]?.nombre || '<span style="color:var(--muted-2)">—</span>'}</td>
+            <td>${p.seguimiento.pendiente?'<span class="pill pill-pendiente">Pendiente</span>':'<span class="pill pill-completada">Al día</span>'}</td>
+          </tr>`).join('') || `<tr><td colspan="6"><div class="empty-state">${icon('users')}<b>Sin resultados</b><p>No hay pacientes que coincidan con la búsqueda.</p></div></td></tr>`}
+      </tbody>
+    </table>
+  </div>`;
+}
+function matchPaciente(p){
+  if(!pacientesFiltro) return true;
+  const q = pacientesFiltro.toLowerCase();
+  return [p.nombre,p.apP,p.apM,p.telefono,p.correo,p.expediente].join(' ').toLowerCase().includes(q);
+}
+function setPacientesFiltro(v){ pacientesFiltro = v; renderPartial(); }
+function setPacientesChip(v){ pacientesChip = v; render(); }
+function renderPartial(){ // re-render sin perder foco del input de búsqueda
+  const el = $('#mainView'); const scrollY = el.scrollTop;
+  render(); el.scrollTop = scrollY;
+  const inp = $('.searchbar input'); if(inp){ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+}
+
+function viewExpedientesIndex(){ return viewPacientes(); }
+
+/* ---------------- Modal: nuevo paciente ---------------- */
+function openNuevoPaciente(){
+  $('#modalBox').innerHTML = `
+    <div class="modal-head"><h3>Nuevo paciente</h3><button class="icon-btn" onclick="closeModal()">${icon('x')}</button></div>
+    <div class="modal-body">
+      <div class="flex" style="gap:16px;align-items:center;margin-bottom:6px">
+        <div class="photo-placeholder">${icon('users')}</div>
+        <div><button class="btn btn-outline btn-sm" disabled title="No disponible en el prototipo">Agregar fotografía (demo)</button></div>
+      </div>
+      <div class="form-section-label">Datos personales</div>
+      <div class="form-grid">
+        <div class="field"><label>Nombre(s)</label><input id="npNombre" placeholder="Nombre"></div>
+        <div class="field"><label>Apellido paterno</label><input id="npApP" placeholder="Apellido paterno"></div>
+        <div class="field"><label>Apellido materno</label><input id="npApM" placeholder="Apellido materno"></div>
+        <div class="field"><label>Fecha de nacimiento</label><input id="npFN" type="date"></div>
+        <div class="field"><label>Sexo</label><select id="npSexo"><option value="F">Femenino</option><option value="M">Masculino</option></select></div>
+        <div class="field"><label>Teléfono</label><input id="npTel" placeholder="55 0000 0000"></div>
+        <div class="field full"><label>Correo</label><input id="npCorreo" type="email" placeholder="correo@paciente.mx"></div>
+        <div class="field full"><label>Domicilio</label><input id="npDom" placeholder="Calle, número, colonia"></div>
+      </div>
+      <div class="form-section-label">Información adicional</div>
+      <div class="form-grid">
+        <div class="field"><label>Contacto de emergencia</label><input id="npEmerg" placeholder="Nombre"></div>
+        <div class="field"><label>Relación</label><input id="npRel" placeholder="Ej. Madre, esposo…"></div>
+        <div class="field full"><label>Teléfono de emergencia</label><input id="npEmergTel" placeholder="55 0000 0000"></div>
+      </div>
+      <div class="form-section-label">Datos administrativos</div>
+      <div class="form-grid">
+        <div class="field"><label>Médico responsable</label><input value="Dra. Fernanda Ortega" disabled></div>
+        <div class="field"><label>Sucursal</label><input value="Polanco" disabled></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="crearPacienteDemo()">Guardar paciente</button>
+    </div>`;
+  openModal();
+}
+function crearPacienteDemo(){
+  const nombre = $('#npNombre').value.trim(), apP = $('#npApP').value.trim(), fn = $('#npFN').value;
+  if(!nombre || !apP || !fn){ toast('Completa nombre, apellido paterno y fecha de nacimiento','alertTri'); return; }
+  const edad = Math.max(0, new Date(today()).getFullYear() - new Date(fn).getFullYear());
+  const num = String(DEMO.pacientes.length+1).padStart(4,'0');
+  const p = { id:newId('p'), nombre, apP, apM:$('#npApM').value.trim(), edad, sexo:$('#npSexo').value,
+    telefono:$('#npTel').value.trim(), correo:$('#npCorreo').value.trim(), expediente:'DEMO-'+num,
+    medico:'Dra. Fernanda Ortega', sucursal:'Polanco', alergias:[], alertas:[], diagnosticos:[], medicamentos:[],
+    signos:{fecha:null,peso:'—',talla:'—',ta:'—',fc:'—',temp:'—',spo2:'—',glucosa:'—'},
+    ultimaConsulta:null, proximaCita:null, seguimiento:{pendiente:false,motivo:'',vence:null},
+    consultas:[], recetas:[], estudios:[], documentos:[] };
+  DEMO.pacientes.unshift(p);
+  closeModal();
+  toast('Paciente creado (demo, no se guarda en servidor)','check');
+  navigate('paciente/'+p.id);
+}
+
+/* ============================================================
+   VISTA: EXPEDIENTE DEL PACIENTE
+   ============================================================ */
+const PT_TABS = [
+  {k:'resumen', l:'Resumen'}, {k:'historia', l:'Historia clínica'}, {k:'consultas', l:'Consultas'},
+  {k:'diagnosticos', l:'Diagnósticos'}, {k:'medicamentos', l:'Medicamentos'}, {k:'estudios', l:'Estudios'},
+  {k:'documentos', l:'Documentos'}, {k:'recetas', l:'Recetas'}, {k:'seguimiento', l:'Seguimiento'},
+];
+function viewPaciente(id, tab){
+  const p = getPaciente(id);
+  if(!p) return `<div class="empty-state">${icon('users')}<b>Paciente no encontrado</b><p>Vuelve a la lista de pacientes.</p></div>`;
+  return `
+  <div class="pt-header">
+    <div class="pt-header-top">
+      <div class="pt-id">
+        <div class="pt-avatar">${initials(p.nombre,p.apP)}</div>
+        <div>
+          <div class="pt-name">${esc(p.nombre)} ${esc(p.apP)} ${esc(p.apM)}</div>
+          <div class="pt-meta"><b>${p.edad} años</b> · ${p.sexo==='F'?'Femenino':'Masculino'} · Exp. <b>${p.expediente}</b> · ${esc(p.medico)}</div>
+        </div>
+      </div>
+      <div class="pt-actions">
+        <button class="btn btn-outline btn-sm" onclick="navigate('pacientes')">${icon('arrowLeft')} Pacientes</button>
+        <button class="btn btn-primary btn-sm" onclick="navigate('consulta/${p.id}')">${icon('stetho')} Iniciar consulta</button>
+      </div>
+    </div>
+    <div class="pt-flags">
+      ${p.alergias.length ? p.alergias.map(a=>`<span class="tag tag-danger">${icon('alertTri')} Alergia: ${esc(a)}</span>`).join('') : `<span class="tag">Sin alergias registradas</span>`}
+      ${p.alertas.map(a=>`<span class="tag tag-warn">${esc(a)}</span>`).join('')}
+    </div>
+    <div class="pt-stats">
+      <div class="pt-stat"><b>${fmtDate(p.ultimaConsulta)}</b><span>Última consulta</span></div>
+      <div class="pt-stat"><b>${p.proximaCita?fmtDate(p.proximaCita):'Sin agendar'}</b><span>Próxima cita</span></div>
+      <div class="pt-stat"><b>${p.diagnosticos.filter(d=>d.estado==='activo').length}</b><span>Diagnósticos activos</span></div>
+      <div class="pt-stat"><b>${p.medicamentos.filter(m=>m.estado==='actual').length}</b><span>Medicamentos actuales</span></div>
+    </div>
+    <div class="tabs">${PT_TABS.map(t=>`<div class="tab-btn ${tab===t.k?'active':''}" onclick="navigate('paciente/${p.id}/${t.k}')">${t.l}</div>`).join('')}</div>
+  </div>
+  <div id="ptTabBody">${ptTabBody(p, tab)}</div>`;
+}
+
+function ptTabBody(p, tab){
+  switch(tab){
+    case 'resumen': return ptResumen(p);
+    case 'historia': return ptHistoria(p);
+    case 'consultas': return ptConsultas(p);
+    case 'diagnosticos': return ptDiagnosticos(p);
+    case 'medicamentos': return ptMedicamentos(p);
+    case 'estudios': return ptEstudios(p);
+    case 'documentos': return ptDocumentos(p);
+    case 'recetas': return ptRecetas(p);
+    case 'seguimiento': return ptSeguimiento(p);
+    default: return ptResumen(p);
+  }
+}
+
+/* Agrupa por nombre para la vista de Resumen — el registro más reciente de
+   cada diagnóstico define el estado mostrado. No elimina ni modifica el
+   historial: la pestaña "Diagnósticos" sigue mostrando p.diagnosticos completo,
+   sin agrupar, como bitácora íntegra. */
+function groupDiagnosticosVigentes(diagnosticos){
+  const vigentes = diagnosticos.filter(d=>d.estado==='activo'||d.estado==='presuntivo');
+  const map = new Map();
+  vigentes.forEach(d=>{
+    if(map.has(d.nombre)) map.get(d.nombre).registros++;
+    else map.set(d.nombre, {...d, registros:1});
+  });
+  return [...map.values()];
+}
+
+function ptResumen(p){
+  const activos = groupDiagnosticosVigentes(p.diagnosticos);
+  const actuales = p.medicamentos.filter(m=>m.estado==='actual');
+  return `
+  <div class="grid grid-2">
+    <div>
+      ${p.alertas.length || p.alergias.length ? `<div class="card card-pad" style="margin-bottom:16px;display:flex;flex-direction:column;gap:8px">
+        ${p.alergias.map(a=>`<div class="alert-box alert-danger">${icon('alertTri')}<div><b>Alergia registrada</b> — ${esc(a)}</div></div>`).join('')}
+        ${p.alertas.map(a=>`<div class="alert-box alert-warn">${icon('alertTri')}<div>${esc(a)}</div></div>`).join('')}
+      </div>` : ''}
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-head"><h3>Diagnósticos activos</h3><span class="hint" style="cursor:pointer;color:var(--accent-strong);font-weight:700" onclick="navigate('paciente/${p.id}/diagnosticos')">Ver todos →</span></div>
+        ${activos.length ? `<ul class="mini-list" style="padding:6px 20px">${activos.map(d=>`<li>${esc(d.nombre)}${d.registros>1?` <span style="color:var(--muted-2);font-weight:400">· ${d.registros} registros</span>`:''} <span class="pill pill-${d.estado}">${d.estado}</span></li>`).join('')}</ul>` : `<div class="empty-state">${icon('clipboard')}<b>Sin diagnósticos activos</b></div>`}
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Medicamentos actuales</h3><span class="hint" style="cursor:pointer;color:var(--accent-strong);font-weight:700" onclick="navigate('paciente/${p.id}/medicamentos')">Ver todos →</span></div>
+        ${actuales.length ? `<ul class="mini-list" style="padding:6px 20px">${actuales.map(m=>`<li>${esc(m.nombre)} ${esc(m.dosis)}<span>${esc(m.frecuencia)}</span></li>`).join('')}</ul>` : `<div class="empty-state">${icon('pill')}<b>Sin medicación actual</b></div>`}
+      </div>
+    </div>
+
+    <div>
+      <div class="card card-pad" style="margin-bottom:16px">
+        <div class="section-title" style="margin-top:0">Últimos signos vitales</div>
+        ${p.signos.fecha ? `
+        <div class="grid grid-3" style="gap:10px">
+          ${[['Peso',p.signos.peso],['Talla',p.signos.talla],['TA',p.signos.ta],['FC',p.signos.fc],['Temp.',p.signos.temp],['SpO2',p.signos.spo2]].map(([l,v])=>`
+            <div><div style="font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase">${l}</div><div style="font-size:14px;font-weight:800">${v}</div></div>`).join('')}
+        </div>
+        <div style="font-size:11px;color:var(--muted-2);margin-top:10px">Registrado ${fmtDate(p.signos.fecha)}</div>` : `<div class="empty-state">${icon('stetho')}<b>Sin signos vitales registrados</b></div>`}
+      </div>
+      <div class="card card-pad">
+        <div class="section-title" style="margin-top:0">Próximo seguimiento</div>
+        ${p.seguimiento.pendiente ? `<div class="alert-box alert-warn">${icon('clock')}<div><b>${esc(p.seguimiento.motivo)}</b><br>Vence ${fmtDate(p.seguimiento.vence)}</div></div>` : `<div class="empty-state">${icon('check')}<b>Sin seguimiento pendiente</b></div>`}
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Línea de tiempo clínica</div>
+  ${ptTimeline(p)}`;
+}
+
+function ptTimeline(p){
+  const events = [];
+  p.consultas.forEach(c => events.push({fecha:c.fecha, tipo:'consulta', titulo:'Consulta médica', detalle:c.motivo + ' — Dx: ' + c.diagnostico}));
+  p.diagnosticos.forEach(d => events.push({fecha:d.fecha, tipo:'diagnostico', titulo:'Diagnóstico registrado', detalle:d.nombre + ' ('+d.estado+')'}));
+  p.recetas.forEach(r => events.push({fecha:r.fecha, tipo:'receta', titulo:'Receta emitida', detalle:r.items.map(i=>i.nombre).join(', ')}));
+  p.estudios.forEach(e => events.push({fecha:e.fecha, tipo:'estudio', titulo:e.tipo+' solicitado', detalle:e.nombre + (e.estado==='listo'?' — resultado disponible':' — pendiente')}));
+  if(p.seguimiento.pendiente) events.push({fecha:p.ultimaConsulta||today(), tipo:'seguimiento', titulo:'Seguimiento programado', detalle:p.seguimiento.motivo});
+  events.sort((a,b)=> new Date(b.fecha) - new Date(a.fecha));
+  if(!events.length) return `<div class="empty-state">${icon('clock')}<b>Sin eventos registrados todavía</b><p>La línea de tiempo se llenará conforme se registren consultas.</p></div>`;
+  const byDate = {};
+  events.forEach(e => { (byDate[e.fecha] ||= []).push(e); });
+  return `<div class="timeline">${Object.keys(byDate).map(f => `
+    <div class="tl-group">
+      <div class="tl-date">${fmtDate(f, {day:'2-digit',month:'long',year:'numeric'})}</div>
+      ${byDate[f].map(e=>`<div class="tl-item t-${e.tipo}"><div class="row1">${esc(e.titulo)}</div><div class="row2">${esc(e.detalle)}</div></div>`).join('')}
+    </div>`).join('')}</div>`;
+}
+
+function ptHistoria(p){
+  return `<div class="card card-pad">
+    <div class="section-title" style="margin-top:0">Antecedentes y datos clínicos</div>
+    <div class="grid grid-2" style="gap:20px">
+      <div><b style="font-size:12.5px">Alergias</b><p style="font-size:13px;color:var(--muted);margin-top:6px">${p.alergias.length?esc(p.alergias.join(', ')):'Sin alergias registradas.'}</p></div>
+      <div><b style="font-size:12.5px">Alertas clínicas</b><p style="font-size:13px;color:var(--muted);margin-top:6px">${p.alertas.length?esc(p.alertas.join(' · ')):'Sin alertas registradas.'}</p></div>
+    </div>
+    <div class="empty-state" style="margin-top:14px">${icon('folder')}<b>Antecedentes heredofamiliares, patológicos y no patológicos</b><p>Este bloque se habilitará en una fase posterior, junto con vacunas, hábitos y antecedentes gineco-obstétricos cuando corresponda.</p></div>
+  </div>`;
+}
+
+function ptConsultas(p){
+  if(!p.consultas.length) return `<div class="card"><div class="empty-state">${icon('stetho')}<b>Sin consultas registradas</b><p>Inicia una consulta para comenzar el historial de este paciente.</p></div></div>`;
+  return p.consultas.slice().sort((a,b)=>new Date(b.fecha)-new Date(a.fecha)).map(c=>`
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-head"><h3>${fmtDate(c.fecha,{day:'2-digit',month:'long',year:'numeric'})} · ${esc(c.motivo)}</h3><span class="hint">${esc(c.medico)}</span></div>
+      <div class="card-pad" style="display:grid;gap:10px">
+        <div><b style="font-size:12px">Signos vitales</b><p style="font-size:12.5px;color:var(--muted)">Peso ${c.signos.peso} · Talla ${c.signos.talla} · TA ${c.signos.ta} · FC ${c.signos.fc} · Temp ${c.signos.temp} · SpO2 ${c.signos.spo2}</p></div>
+        <div><b style="font-size:12px">Exploración</b><p style="font-size:12.5px;color:var(--muted)">${esc(c.exploracion)}</p></div>
+        <div><b style="font-size:12px">Valoración</b><p style="font-size:12.5px;color:var(--muted)">${esc(c.valoracion)}</p></div>
+        <div><b style="font-size:12px">Diagnóstico</b><p style="font-size:12.5px;color:var(--muted)">${esc(c.diagnostico)}</p></div>
+        <div><b style="font-size:12px">Tratamiento</b><p style="font-size:12.5px;color:var(--muted)">${esc(c.tratamiento)}</p></div>
+        <div><b style="font-size:12px">Indicaciones</b><p style="font-size:12.5px;color:var(--muted)">${esc(c.indicaciones)}</p></div>
+        <div><b style="font-size:12px">Seguimiento</b><p style="font-size:12.5px;color:var(--muted)">${esc(c.seguimiento)}</p></div>
+      </div>
+    </div>`).join('');
+}
+
+function ptDiagnosticos(p){
+  if(!p.diagnosticos.length) return `<div class="card"><div class="empty-state">${icon('clipboard')}<b>Sin diagnósticos registrados</b></div></div>`;
+  return `<div class="card"><table><thead><tr><th>Diagnóstico</th><th>Estado</th><th>Fecha</th></tr></thead><tbody>
+    ${p.diagnosticos.map(d=>`<tr><td style="font-weight:700">${esc(d.nombre)}</td><td><span class="pill pill-${d.estado}">${d.estado}</span></td><td>${fmtDate(d.fecha)}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function ptMedicamentos(p){
+  if(!p.medicamentos.length) return `<div class="card"><div class="empty-state">${icon('pill')}<b>Sin medicamentos registrados</b></div></div>`;
+  return `<div class="card"><table><thead><tr><th>Medicamento</th><th>Dosis</th><th>Vía</th><th>Frecuencia</th><th>Desde</th><th>Estado</th></tr></thead><tbody>
+    ${p.medicamentos.map(m=>`<tr><td style="font-weight:700">${esc(m.nombre)}</td><td>${esc(m.dosis)}</td><td>${esc(m.via)}</td><td>${esc(m.frecuencia)}</td><td>${fmtDate(m.desde)}</td><td><span class="pill pill-${m.estado==='actual'?'activo':'historico'}">${m.estado==='actual'?'Actual':'Histórico'}</span></td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function ptEstudios(p){
+  if(!p.estudios.length) return `<div class="card"><div class="empty-state">${icon('flask')}<b>Sin estudios registrados</b></div></div>`;
+  return `<div class="card"><table><thead><tr><th>Estudio</th><th>Tipo</th><th>Fecha</th><th>Estado</th><th>Observaciones</th></tr></thead><tbody>
+    ${p.estudios.map(e=>`<tr><td style="font-weight:700">${esc(e.nombre)}</td><td>${esc(e.tipo)}</td><td>${fmtDate(e.fecha)}</td><td><span class="pill pill-${e.estado==='listo'?'listo':'pendiente'}">${e.estado==='listo'?'Listo':'Pendiente'}</span></td><td style="color:var(--muted);font-size:12.5px">${esc(e.observaciones||'—')}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function ptDocumentos(p){
+  if(!p.documentos.length) return `<div class="card"><div class="empty-state">${icon('file')}<b>Sin documentos asociados</b><p>Identificaciones, consentimientos y estudios adjuntos aparecerán aquí.</p></div></div>`;
+  return `<div class="card">${p.documentos.map(d=>`<div class="list-row">${icon('file')}<div class="grow"><div style="font-weight:700;font-size:13px">${esc(d.nombre)}</div><div style="font-size:11.5px;color:var(--muted)">${esc(d.tipo)} · ${fmtDate(d.fecha)}</div></div></div>`).join('')}</div>`;
+}
+function ptRecetas(p){
+  if(!p.recetas.length) return `<div class="card"><div class="empty-state">${icon('pill')}<b>Sin recetas emitidas</b></div></div>`;
+  return `<div class="card">${p.recetas.map(r=>`
+    <div class="list-row" style="cursor:pointer" onclick="navigate('recetas/${p.id}/${r.id}')">
+      ${icon('pill')}
+      <div class="grow"><div style="font-weight:700;font-size:13px">${r.items.map(i=>i.nombre).join(', ')}</div><div style="font-size:11.5px;color:var(--muted)">${fmtDate(r.fecha)} · ${esc(r.medico)}</div></div>
+      <span class="hint" style="color:var(--accent-strong);font-weight:700;font-size:12px">Ver / imprimir →</span>
+    </div>`).join('')}</div>`;
+}
+function ptSeguimiento(p){
+  return `<div class="card card-pad">
+    ${p.seguimiento.pendiente ? `
+      <div class="alert-box alert-warn" style="margin-bottom:14px">${icon('clock')}<div><b>${esc(p.seguimiento.motivo)}</b><br>Vence el ${fmtDate(p.seguimiento.vence)}</div></div>
+      <button class="btn btn-outline btn-sm" onclick="marcarSeguimientoResuelto('${p.id}')">${icon('check')} Marcar seguimiento como resuelto (demo)</button>
+    ` : `<div class="empty-state">${icon('check')}<b>Sin seguimiento pendiente</b><p>Este paciente no tiene tareas de seguimiento abiertas.</p></div>`}
+  </div>`;
+}
+function marcarSeguimientoResuelto(id){
+  const p = getPaciente(id); p.seguimiento = {pendiente:false, motivo:'', vence:null};
+  toast('Seguimiento marcado como resuelto (demo)','check'); render();
+}
+
+/* ============================================================
+   VISTA: SEGUIMIENTO GLOBAL
+   ============================================================ */
+function viewSeguimiento(){
+  const atencion = pacientesQueRequierenAtencion();
+  if(!atencion.length) return `<div class="card"><div class="empty-state">${icon('clock')}<b>Todo al día</b><p>Ningún paciente requiere seguimiento en este momento.</p></div></div>`;
+  return `<div class="card">${atencion.map(a=>`
+    <div class="list-row" style="cursor:pointer" onclick="navigate('paciente/${a.p.id}/seguimiento')">
+      <div class="avatar" style="width:34px;height:34px;font-size:12px">${initials(a.p.nombre,a.p.apP)}</div>
+      <div class="grow"><div style="font-weight:700;font-size:13.5px">${esc(a.p.nombre)} ${esc(a.p.apP)}</div><div style="font-size:12px;color:var(--muted)">${esc(a.reason)}</div></div>
+      <span class="tag ${a.kind==='danger'?'tag-danger':'tag-warn'}">${esc(a.tagLabel)}</span>
+    </div>`).join('')}</div>`;
+}
+
+/* ============================================================
+   VISTA: CONSULTAS / RECETAS / ESTUDIOS (globales, ligeras)
+   ============================================================ */
+function viewConsultasIndex(){
+  const all = [];
+  DEMO.pacientes.forEach(p => p.consultas.forEach(c => all.push({p, c})));
+  all.sort((a,b)=> new Date(b.c.fecha) - new Date(a.c.fecha));
+  if(!all.length) return `<div class="card"><div class="empty-state">${icon('stetho')}<b>Sin consultas registradas</b></div></div>`;
+  return `<div class="card">${all.map(({p,c})=>`
+    <div class="list-row" style="cursor:pointer" onclick="navigate('paciente/${p.id}/consultas')">
+      ${icon('stetho')}
+      <div class="grow"><div style="font-weight:700;font-size:13px">${esc(p.nombre)} ${esc(p.apP)} — ${esc(c.motivo)}</div><div style="font-size:11.5px;color:var(--muted)">${fmtDate(c.fecha)} · ${esc(c.medico)} · Dx: ${esc(c.diagnostico)}</div></div>
+      <span class="hint" style="color:var(--accent-strong);font-weight:700;font-size:12px">Ver expediente →</span>
+    </div>`).join('')}</div>`;
+}
+function viewRecetasIndex(){
+  const all = [];
+  DEMO.pacientes.forEach(p => p.recetas.forEach(r => all.push({p, r})));
+  all.sort((a,b)=> new Date(b.r.fecha) - new Date(a.r.fecha));
+  if(!all.length) return `<div class="card"><div class="empty-state">${icon('pill')}<b>Sin recetas emitidas</b></div></div>`;
+  return `<div class="card">${all.map(({p,r})=>`
+    <div class="list-row" style="cursor:pointer" onclick="navigate('recetas/${p.id}/${r.id}')">
+      ${icon('pill')}
+      <div class="grow"><div style="font-weight:700;font-size:13px">${esc(p.nombre)} ${esc(p.apP)} — ${r.items.map(i=>i.nombre).join(', ')}</div><div style="font-size:11.5px;color:var(--muted)">${fmtDate(r.fecha)} · ${esc(r.medico)}</div></div>
+      <span class="hint" style="color:var(--accent-strong);font-weight:700;font-size:12px">Ver / imprimir →</span>
+    </div>`).join('')}</div>`;
+}
+function viewEstudiosIndex(){
+  const all = [];
+  DEMO.pacientes.forEach(p => p.estudios.forEach(e => all.push({p, e})));
+  all.sort((a,b)=> new Date(b.e.fecha) - new Date(a.e.fecha));
+  if(!all.length) return `<div class="card"><div class="empty-state">${icon('flask')}<b>Sin estudios registrados</b></div></div>`;
+  return `<div class="card"><table><thead><tr><th>Paciente</th><th>Estudio</th><th>Tipo</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>
+    ${all.map(({p,e})=>`<tr onclick="navigate('paciente/${p.id}/estudios')"><td style="font-weight:700">${esc(p.nombre)} ${esc(p.apP)}</td><td>${esc(e.nombre)}</td><td>${esc(e.tipo)}</td><td>${fmtDate(e.fecha)}</td><td><span class="pill pill-${e.estado==='listo'?'listo':'pendiente'}">${e.estado==='listo'?'Listo':'Pendiente'}</span></td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+/* ============================================================
+   VISTA: CONSULTA (nueva)
+   ============================================================ */
+function viewConsulta(pacienteId){
+  const p = getPaciente(pacienteId);
+  if(!p) return `<div class="empty-state">${icon('users')}<b>Paciente no encontrado</b></div>`;
+  return `
+  <div class="flex" style="justify-content:space-between;align-items:center;margin-bottom:16px">
+    <button class="btn btn-outline btn-sm" onclick="navigate('paciente/${p.id}')">${icon('arrowLeft')} Volver al expediente</button>
+    <div style="font-size:13px;color:var(--muted)">Consulta para <b style="color:var(--ink)">${esc(p.nombre)} ${esc(p.apP)}</b> · ${fmtDateLong(today())}</div>
+  </div>
+
+  <div class="consulta-grid">
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-head"><h3>Motivo de consulta</h3></div>
+        <div class="card-pad"><textarea id="cMotivo" rows="2" style="width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:13.5px;resize:vertical" placeholder="Describe el motivo de la consulta…"></textarea></div>
+      </div>
+
+      <div class="card collapsible" style="margin-bottom:14px" id="secVitales">
+        <div class="card-head" onclick="toggleCollapse('secVitales')"><h3>Signos vitales</h3>${icon('chevDown','chev')}</div>
+        <div class="card-body card-pad">
+          <div class="vitals-grid">
+            ${[['cPeso','Peso','kg'],['cTalla','Talla','cm'],['cTA','Presión arterial','mmHg'],['cFC','Frec. cardiaca','lpm'],['cTemp','Temperatura','°C'],['cSpo2','Saturación O2','%'],['cGluc','Glucosa','mg/dL']].map(([id,l,u])=>`
+              <div class="vital-field"><label>${l} <span class="unit">${u}</span></label><input id="${id}"></div>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-head"><h3>Exploración física</h3></div>
+        <div class="card-pad"><textarea id="cExplor" rows="3" style="width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:13.5px;resize:vertical" placeholder="Hallazgos a la exploración…"></textarea></div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-head"><h3>Valoración</h3></div>
+        <div class="card-pad"><textarea id="cValor" rows="2" style="width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:13.5px;resize:vertical" placeholder="Impresión clínica…"></textarea></div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-head"><h3>Diagnóstico</h3></div>
+        <div class="card-pad">
+          <div id="dxRows"></div>
+          <button class="btn btn-outline btn-sm" onclick="addDxRow()">${icon('plus')} Agregar diagnóstico</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-head"><h3>Tratamiento / medicamentos</h3></div>
+        <div class="card-pad">
+          <div id="medRows"></div>
+          <button class="btn btn-outline btn-sm" onclick="addMedRow()">${icon('plus')} Agregar medicamento</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-head"><h3>Indicaciones</h3></div>
+        <div class="card-pad"><textarea id="cIndic" rows="2" style="width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:13.5px;resize:vertical" placeholder="Indicaciones para el paciente…"></textarea></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Seguimiento</h3></div>
+        <div class="card-pad">
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:12px">
+            <input type="checkbox" id="cSegCheck" style="width:16px;height:16px"> Programar seguimiento para este paciente
+          </label>
+          <div class="form-grid">
+            <div class="field"><label>Motivo</label><input id="cSegMotivo" placeholder="Ej. Control en 2 semanas"></div>
+            <div class="field"><label>Fecha límite</label><input id="cSegFecha" type="date"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="position:sticky;top:8px">
+        <div class="card-head"><h3>Resumen del paciente</h3></div>
+        <div class="card-pad" style="display:flex;flex-direction:column;gap:10px;font-size:12.5px">
+          <div><b>Alergias:</b> ${p.alergias.length?esc(p.alergias.join(', ')):'Ninguna registrada'}</div>
+          <div><b>Diagnósticos activos:</b> ${p.diagnosticos.filter(d=>d.estado==='activo').map(d=>esc(d.nombre)).join(', ')||'Ninguno'}</div>
+          <div><b>Medicación actual:</b> ${p.medicamentos.filter(m=>m.estado==='actual').map(m=>esc(m.nombre)).join(', ')||'Ninguna'}</div>
+          <div><b>Última consulta:</b> ${fmtDate(p.ultimaConsulta)}</div>
+        </div>
+        <div class="sticky-actions">
+          <button class="btn btn-ghost btn-sm" onclick="navigate('paciente/${p.id}')">Cancelar</button>
+          <button class="btn btn-primary" onclick="finalizarConsulta('${p.id}')">${icon('check')} Finalizar consulta</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function toggleCollapse(id){ $('#'+id).classList.toggle('closed'); }
+
+let _dxCount = 0, _medCount = 0;
+function addDxRow(nombre, estado){
+  _dxCount++;
+  const row = document.createElement('div'); row.className='dx-row'; row.id='dx'+_dxCount;
+  row.innerHTML = `<input placeholder="Nombre del diagnóstico" style="flex:1;min-width:220px;padding:9px 12px;border:1.5px solid var(--line);border-radius:9px;font-size:13px" class="dxNombre" value="${esc(nombre||'')}">
+    <select class="dxEstado" style="padding:9px 10px;border:1.5px solid var(--line);border-radius:9px;font-size:13px">
+      <option value="presuntivo" ${estado==='presuntivo'?'selected':''}>Presuntivo</option>
+      <option value="confirmado" ${estado==='confirmado'?'selected':''}>Confirmado</option>
+    </select>
+    <button class="remove-btn" onclick="document.getElementById('dx${_dxCount}').remove()">${icon('x')}</button>`;
+  $('#dxRows').appendChild(row);
+}
+function addMedRow(nombre, dosis, via, frecuencia, duracion){
+  _medCount++;
+  const row = document.createElement('div'); row.className='med-row'; row.id='med'+_medCount;
+  row.innerHTML = `<input placeholder="Medicamento" class="medNombre" value="${esc(nombre||'')}" style="padding:9px 10px;border:1.5px solid var(--line);border-radius:9px;font-size:12.5px">
+    <input placeholder="Dosis" class="medDosis" value="${esc(dosis||'')}" style="padding:9px 10px;border:1.5px solid var(--line);border-radius:9px;font-size:12.5px">
+    <input placeholder="Vía" class="medVia" value="${esc(via||'Oral')}" style="padding:9px 10px;border:1.5px solid var(--line);border-radius:9px;font-size:12.5px">
+    <input placeholder="Frecuencia" class="medFrec" value="${esc(frecuencia||'')}" style="padding:9px 10px;border:1.5px solid var(--line);border-radius:9px;font-size:12.5px">
+    <input placeholder="Duración" class="medDur" value="${esc(duracion||'')}" style="padding:9px 10px;border:1.5px solid var(--line);border-radius:9px;font-size:12.5px">
+    <button class="remove-btn" onclick="document.getElementById('med${_medCount}').remove()">${icon('x')}</button>`;
+  $('#medRows').appendChild(row);
+}
+function initConsultaForm(){
+  $('#dxRows').innerHTML=''; $('#medRows').innerHTML=''; _dxCount=0; _medCount=0;
+  addDxRow(); addMedRow();
+}
+
+function finalizarConsulta(id){
+  const p = getPaciente(id);
+  const motivo = $('#cMotivo').value.trim() || 'Consulta general';
+  const diagnosticosNuevos = $$('#dxRows .dx-row').map(r=>({
+    nombre: r.querySelector('.dxNombre').value.trim(), estado: r.querySelector('.dxEstado').value
+  })).filter(d=>d.nombre);
+  const medsNuevos = $$('#medRows .med-row').map(r=>({
+    nombre:r.querySelector('.medNombre').value.trim(), dosis:r.querySelector('.medDosis').value.trim(),
+    via:r.querySelector('.medVia').value.trim()||'Oral', frecuencia:r.querySelector('.medFrec').value.trim(), duracion:r.querySelector('.medDur').value.trim()
+  })).filter(m=>m.nombre);
+
+  const signos = { peso:$('#cPeso').value||p.signos.peso, talla:$('#cTalla').value||p.signos.talla, ta:$('#cTA').value||p.signos.ta,
+    fc:$('#cFC').value||p.signos.fc, temp:$('#cTemp').value||p.signos.temp, spo2:$('#cSpo2').value||p.signos.spo2, glucosa:$('#cGluc').value||p.signos.glucosa };
+
+  const consulta = { id:newId('c'), fecha:today(), motivo, medico:DEMO.medico.nombre, signos,
+    exploracion:$('#cExplor').value.trim()||'Sin hallazgos relevantes.', valoracion:$('#cValor').value.trim()||'Sin observaciones adicionales.',
+    diagnostico: diagnosticosNuevos.map(d=>d.nombre).join(', ') || 'Sin diagnóstico nuevo',
+    tratamiento: medsNuevos.length? medsNuevos.map(m=>m.nombre+' '+m.dosis).join(', ') : 'Sin tratamiento farmacológico nuevo',
+    indicaciones:$('#cIndic').value.trim()||'Continuar indicaciones generales.',
+    seguimiento: $('#cSegCheck').checked ? ($('#cSegMotivo').value.trim()||'Control de seguimiento') : 'Sin seguimiento programado' };
+
+  p.consultas.unshift(consulta);
+  p.ultimaConsulta = today();
+  p.signos = {...signos, fecha:today()};
+  diagnosticosNuevos.forEach(d => p.diagnosticos.unshift({nombre:d.nombre, estado:d.estado, fecha:today()}));
+  let recetaCreada = null;
+  if(medsNuevos.length){
+    medsNuevos.forEach(m => p.medicamentos.unshift({...m, desde:today(), estado:'actual'}));
+    recetaCreada = { id:newId('r'), fecha:today(), medico:DEMO.medico.nombre,
+      items: medsNuevos.map(m=>({nombre:m.nombre, presentacion:'—', dosis:m.dosis||'—', via:m.via, frecuencia:m.frecuencia||'—', duracion:m.duracion||'—', indicaciones:'—'})),
+      indicaciones: $('#cIndic').value.trim()||'Seguir indicaciones generales.' };
+    p.recetas.unshift(recetaCreada);
+  }
+  if($('#cSegCheck').checked){
+    p.seguimiento = { pendiente:true, motivo: $('#cSegMotivo').value.trim()||'Control de seguimiento', vence: $('#cSegFecha').value || today() };
+  }
+
+  // Reflejar en agenda de hoy si el paciente tenía cita
+  const cita = DEMO.citasHoy.find(c=>c.pacienteId===p.id);
+  if(cita) cita.estado = 'completada';
+
+  toast('Consulta registrada (demo, no se guarda en servidor)','check');
+  if(recetaCreada){ navigate('recetas/'+p.id+'/'+recetaCreada.id); }
+  else { navigate('paciente/'+p.id); }
+}
+
+/* ============================================================
+   VISTA: RECETA (imprimible)
+   ============================================================ */
+function viewReceta(pacienteId, recetaId){
+  const p = getPaciente(pacienteId);
+  const r = p && p.recetas.find(x=>x.id===recetaId);
+  if(!p || !r) return `<div class="empty-state">${icon('pill')}<b>Receta no encontrada</b></div>`;
+  setTitle('recetas', 'Receta · ' + p.nombre + ' ' + p.apP);
+  return `
+  <div class="flex" style="justify-content:space-between;align-items:center;margin-bottom:16px">
+    <button class="btn btn-outline btn-sm" onclick="navigate('paciente/${p.id}/recetas')">${icon('arrowLeft')} Volver al expediente</button>
+    <button class="btn btn-primary btn-sm" onclick="window.print()">${icon('print')} Imprimir / PDF</button>
+  </div>
+  <div class="receta-sheet">
+    <div class="receta-head">
+      <div>
+        <h2>${esc(DEMO.medico.nombre)}</h2>
+        <div class="doc">${esc(DEMO.medico.especialidad)} · Cédula profesional ${esc(DEMO.medico.cedula)} (demo)<br>${esc(DEMO.organizacion.nombre)} · Sucursal ${esc(DEMO.organizacion.sucursal)}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:12px;color:var(--muted)">Fecha</div>
+        <div style="font-weight:700">${fmtDate(r.fecha,{day:'2-digit',month:'long',year:'numeric'})}</div>
+      </div>
+    </div>
+    <div class="receta-pt">
+      <div><b>${esc(p.nombre)} ${esc(p.apP)} ${esc(p.apM)}</b><br><span style="color:var(--muted)">${p.edad} años · ${p.sexo==='F'?'Femenino':'Masculino'}</span></div>
+      <div style="text-align:right"><span style="color:var(--muted)">Expediente</span><br><b>${p.expediente}</b></div>
+    </div>
+    <table class="receta-table">
+      <thead><tr><th>Medicamento</th><th>Presentación</th><th>Dosis</th><th>Vía</th><th>Frecuencia</th><th>Duración</th></tr></thead>
+      <tbody>${r.items.map(i=>`<tr><td><b>${esc(i.nombre)}</b></td><td>${esc(i.presentacion)}</td><td>${esc(i.dosis)}</td><td>${esc(i.via)}</td><td>${esc(i.frecuencia)}</td><td>${esc(i.duracion)}</td></tr>`).join('')}</tbody>
+    </table>
+    <div class="receta-indic"><b>Indicaciones generales</b><br>${esc(r.indicaciones)}</div>
+    <div class="receta-sign">
+      <div style="font-size:11px;color:var(--muted-2)">Emitida por VNL Medical — prototipo</div>
+      <div class="sign-line">${esc(DEMO.medico.nombre)}</div>
+    </div>
+    <div class="receta-footer-note">Documento de demostración generado por VNL Medical (Fase 1). No es válido como receta médica real — no incluye firma electrónica ni folio oficial.</div>
+  </div>`;
+}
+
+/* ============================================================
+   STUBS / PRÓXIMAMENTE
+   ============================================================ */
+function viewStub(titulo, texto, fase){
+  return `<div class="card"><div class="stub">
+    ${icon('folder')}
+    <h3>${esc(titulo)} — próximamente</h3>
+    <p>${esc(texto)}</p>
+    <span class="demo-badge fase-tag">${esc(fase)} del roadmap</span>
+  </div></div>`;
+}
+function viewIA(){
+  return `<div class="ai-banner">
+    ${icon('sparkles')}
+    <div><h3>Asistente IA — próximamente</h3><p>Resumen automático de expediente, preparación previa de consulta, transcripción y borrador de nota. Siempre con revisión humana, trazabilidad y sin diagnóstico ni tratamiento autónomo — la IA asistirá al médico, nunca lo reemplazará.</p></div>
+    <span class="demo-badge" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#8FE4EE">No implementado en Fase 1</span>
+  </div>
+  <div class="grid grid-3" style="margin-top:18px">
+    ${['Resumen de expediente','Preparación de consulta','Borrador de nota clínica'].map(t=>`
+      <div class="card card-pad" style="opacity:.6"><div style="font-weight:800;font-size:13.5px;margin-bottom:6px">${t}</div><span class="tag">Próximamente</span></div>`).join('')}
+  </div>`;
+}
+function viewConfiguracion(){
+  return `<div class="view-narrow">
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head"><h3>Consultorio</h3></div>
+    <div class="card-pad form-grid">
+      <div class="field"><label>Nombre</label><input value="${esc(DEMO.organizacion.nombre)}" disabled></div>
+      <div class="field"><label>Sucursal</label><input value="${esc(DEMO.organizacion.sucursal)}" disabled></div>
+      <div class="field"><label>Especialidad</label><input value="${esc(DEMO.organizacion.especialidad)}" disabled></div>
+      <div class="field"><label>Horario</label><input value="Lun–Vie, 8:00–15:00 (demo)" disabled></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Médico</h3></div>
+    <div class="card-pad form-grid">
+      <div class="field"><label>Nombre</label><input value="${esc(DEMO.medico.nombre)}" disabled></div>
+      <div class="field"><label>Cédula profesional</label><input value="${esc(DEMO.medico.cedula)} (demo)" disabled></div>
+      <div class="field"><label>Especialidad</label><input value="${esc(DEMO.medico.especialidad)}" disabled></div>
+      <div class="field"><label>Duración de consulta</label><input value="20 minutos (demo)" disabled></div>
+    </div>
+  </div>
+  <p style="font-size:11.5px;color:var(--muted-2);margin-top:14px;text-align:center">Configuración editable — disponible en una fase posterior, junto con usuarios, roles y sucursales.</p>
+  </div>`;
+}
+
+/* ============================================================
+   MODAL helpers
+   ============================================================ */
+function openModal(){ $('#modalOverlay').classList.add('show'); }
+function closeModal(){ $('#modalOverlay').classList.remove('show'); }
+$('#modalOverlay').addEventListener('click', e => { if(e.target.id==='modalOverlay') closeModal(); });
+
+/* ============================================================
+   Inicio
+   ============================================================ */
+console.log('[VNL Medical] Prototipo Fase 1 — modo demo, sin backend.');
+</script>
+</body>
+</html>
