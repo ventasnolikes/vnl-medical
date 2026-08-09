@@ -1,0 +1,20 @@
+# Credenciales / secretos — nunca deben subirse
+.env
+.env.*
+*.pem
+*.key
+*credential*
+*secret*
+id_rsa*
+
+# Configuración local de Vercel (vincula el proyecto a una cuenta, no es secreto
+# pero es local de cada máquina y no debe versionarse)
+.vercel
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Logs / temporales
+*.log
+npm-debug.log*
